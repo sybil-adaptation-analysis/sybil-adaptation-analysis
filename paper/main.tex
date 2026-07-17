@@ -1,0 +1,256 @@
+%------------------- Ansprechperson: Friedrich Niemann -------------------% 
+
+% Dokumenteinstellungen und Anpassungen
+\input{resources/settings/settings}
+\input{resources/styles/adjustments}
+
+% Einbinden von Grafiken beziehungsweise Bildern
+\usepackage{graphicx} 
+
+% Aufteilung einer Seite mittels minipage. 
+% Achtung: Subcaption baut auf dem Paket Caption auf, so dass beide Pakete geladen werden müssen.
+\usepackage{subcaption} 
+
+% Verbessert die Oberfläche für die Definition von Objekten wie Figuren und Tabellen.
+\usepackage{float} 
+
+% Bietet sowohl Vordergrund- (Text, Regeln, etc.) als auch Hintergrundfarbenmanagement.
+\usepackage{color} 
+
+% Visualisierung von Quellcode
+\usepackage{listings} 
+
+% Das Paket fügt der Shipout-Routine von LaTeX einen oder mehrere Benutzerbefehle hinzu, mit denen die Ausgabe an festen Positionen platziert werden kann.
+\usepackage{eso-pic} 
+
+% Ein Paket, das eine Schnittstelle zu Abschnittsbefehlen zur Auswahl aus verschiedenen Titelstilen bereitstellt.
+\usepackage[sf]{titlesec} 
+
+% stellt sicher, dass alle im Text verwendeten Akronyme mindestens einmal vollständig ausgeschrieben sind.
+\usepackage{acronym}
+
+% ermöglicht Zeilenumbrüche in Tabellen
+\usepackage{booktabs}
+
+% Zum Einbinden eines PDF Dokuments (Eidesstattliche Versicherung)
+\usepackage{pdfpages}
+
+% Definiert Befehle
+\usepackage{chngcntr}
+\usepackage{cite}
+\usepackage{acronym}
+\counterwithin{figure}{section}
+\counterwithin{equation}{section}
+\counterwithin{table}{section}
+
+% The package provides an \ul (underline) command which will break over line ends
+\usepackage[normalem]{ulem}
+
+% Befehl zum Einfügen des TU logos auf dem Deckblatt
+\newcommand\BackgroundPic{%
+\put(0,0){%
+\parbox[b][\paperheight]{\paperwidth}{%
+\vskip 2.5cm
+\centering
+\includegraphics[height=1.4cm,%
+keepaspectratio]{resources/images/logo_tudo.png}%
+\vfill
+}}}
+
+\include{titles/graduation}
+% Variablen für das Deckblatt
+\germanTitle{From Detection to Evasion: Analyzing Sybil Adaptation in the Tor Network}
+\authorFirstname{Mathis}
+\authorLastname{Villalta}
+\courseOfStudies{Computer Science}
+\matrikelnr{258179}
+\registerDate{10/06/2026}
+\submitDate{09/12/2026}
+\firstExaminer{first examiner tbd}
+\secondExaminer{second examiner tbd}
+
+% \place{Dortmund}
+
+\lstset{literate=%
+  {Ö}{{\"O}}1
+  {Ä}{{\"A}}1
+  {Ü}{{\"U}}1
+  {ß}{{\ss}}1
+  {ü}{{\"u}}1
+  {ä}{{\"a}}1
+  {ö}{{\"o}}1
+}
+
+% Javascript als Sprache für die lstings
+\lstdefinelanguage{JavaScript}{
+  keywords={typeof, new, true, false, catch, function, return, null, catch, switch, var, if, in, while, do, else, case, break, that, globals, let, const},
+  keywordstyle=\color{blue}\bfseries,
+  ndkeywords={class, export, boolean, throw, implements, import, this},
+  ndkeywordstyle=\color{darkgray}\bfseries,
+  identifierstyle=\color{black},
+  sensitive=false,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray}\ttfamily,
+  stringstyle=\color{red}\ttfamily,
+  morestring=[b]',
+  morestring=[b]"
+}
+\lstset{
+    language=JavaScript,
+    numbers=none,
+    frame=leftline,
+    tabsize=2,
+    rulesepcolor=\color{gray},
+    rulecolor=\color{black},
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+}
+
+% Paket List of Symbols
+\usepackage{nomencl}
+\usepackage{ifthen}
+
+% Neuer Befehl um Subsubsubkapitel schreiben zu können
+% \newcommand{\subsubsubsection}[1]{\paragraph{#1}\mbox{}\\}
+% \setcounter{secnumdepth}{4}
+% \setcounter{tocdepth}{4}
+
+\usepackage{fontspec}
+%\setmainfont{Liberation Sans}
+
+\begin{document}
+
+% Entfernen der Seitenzahlen und BackroundPic als Hintergrund nutzen
+\pagenumbering{gobble}
+\AddToShipoutPicture{\BackgroundPic}
+
+% Titelblatt erzeugen
+\maketitle
+\newpage
+\ClearShipoutPicture
+
+% Einstellungen für den Rest des Dokuments
+%\setmainfont{Libertinus Serif}
+%\setsansfont{Liberation Sans}
+
+\titleformat*{\section}{\Large\bfseries\sffamily}
+\titleformat*{\subsection}{\bfseries\sffamily}
+\titleformat*{\subsubsection}{\bfseries\sffamily}
+
+\setlength{\parindent}{0.63cm}
+
+% Abstract einfügen
+\phantomsection
+\pagestyle{ttt}
+\pagenumbering{Roman}
+\setcounter{page}{2}
+\input{chapter/0a_Summary}
+\addcontentsline{toc}{section}{Abstract (optional)}
+\thispagestyle{empty}
+\newpage
+
+% Inhaltsverzeichnis einfügen
+\phantomsection
+\thispagestyle{empty}
+\tableofcontents
+\addcontentsline{toc}{section}{Table of Contents}
+\newpage
+
+% Vorwort
+\phantomsection
+\markboth{Preface}{\nomname}
+\input{chapter/0b_Vorwort.tex}
+\addcontentsline{toc}{section}{Preface (optional)}
+\thispagestyle{empty}
+\newpage
+
+% Kapitel einfügen
+\pagenumbering{arabic}
+\thispagestyle{empty}
+\include{chapter/1_Einleitung}
+\thispagestyle{empty}
+\newpage
+\include{chapter/2_Grundlagen}
+\thispagestyle{empty}
+\newpage
+\include{chapter/3_Methodik}
+\thispagestyle{empty}
+\newpage
+\include{chapter/4_Hauptteil}
+\thispagestyle{empty}
+\newpage
+\include{chapter/5_Validierung}
+\thispagestyle{empty}
+\newpage
+\include{chapter/6_Fazit_und_Ausblick}
+\thispagestyle{empty}
+\newpage
+
+\pagenumbering{Roman}
+\setcounter{page}{6} % Nummerierung gegebenenfalls anpassen
+% Bibliografie einfügen
+\phantomsection
+\addcontentsline{toc}{section}{Literatur}
+\bibliographystyle{ieeetr}
+\bibliography{literatur}
+\newpage
+
+% Abbildungsverzeichnis
+\phantomsection
+\listoffigures
+\addcontentsline{toc}{section}{List of Illustrations}
+\thispagestyle{empty}
+\newpage
+
+% Tabellenverzeichnis
+\phantomsection
+\listoftables
+\addcontentsline{toc}{section}{List of Tables (optional)}
+\thispagestyle{empty}
+\newpage
+
+% Abkürzungsverzeichnis
+\phantomsection
+\markboth{List of Abbreviations}{\nomname}
+\thispagestyle{empty}
+\section*{List of Abbreviations}
+\addcontentsline{toc}{section}{List of Abbreviations (optional)}
+\input{chapter/Abkuerzungen}
+\newpage
+
+% List of Symbols
+\phantomsection
+\markboth{List of Symbols (optional)}{\nomname}
+\thispagestyle{empty}
+\section*{List of Symbols (optional)}
+\addcontentsline{toc}{section}{List of Symbols (optional)}
+\begin{tabular}[h]{lll}
+    \textbf{Symbol} & \textbf{Einheit} & \textbf{Beschreibung} \\
+    \textit{a} & m/s & Beschleunigung \\
+    \textit{A}\textsubscript{\textit{ST}}& m & Arbeitsgangbreite \\
+    \textit{t}\textsubscript{\textit{tot}} & s & Totzeit \\
+\end{tabular}
+\\[12pt]
+\noindent
+\textbf{Hinweise}
+\begin{itemize}
+    \item Im List of Symbols sollten alle \textbf{Einheiten, mathematischen Zeichen} und \textbf{Formelzeichen} definiert werden, die nicht in den DIN 1301 bis DIN 1304 enthalten sind.
+    \item Ein List of Symbols ist sinnvoll, wenn im Fließtext oder in Formeln \textbf{viele und wiederkehrende} Symbole verwendet werden. Bei der Aufführung von wenigen Gleichungen, beispielsweise in nur einem Unterkapitel, ist ein List of Symbols nicht notwendig. 
+    \item Die Einträge sind \textbf{alphabetisch} und je nach Symbolkategorie \textbf{gruppiert} zu sortieren.
+\end{itemize}
+\newpage
+\nomenclature{$a_0$}{Anschaffungsauszahlung in t = 0}
+\newpage
+
+\thispagestyle{empty}
+\include{chapter/Anhang}
+\newpage
+
+% Eidesstattliche Versicherung
+\phantomsection
+\addcontentsline{toc}{section}{Eidesstattliche Versicherung}
+\includepdf[pages=1]{Pictures/Eidesstattliche_Versicherung.pdf} % Bitte kontrollieren Sie eigenständig die Aktualität der Eidesstattlichen Versicherung mit den Angaben der Universität Dortmund: https://www.tu-dortmund.de/studierende/im-studium/pruefungsangelegenheiten/allgemeine-vordrucke/ 
+
+\end{document}

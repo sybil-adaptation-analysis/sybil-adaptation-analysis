@@ -1,0 +1,6 @@
+# ignore tarballs
+*.tar.gz
+*.tar.xz
+
+# ignore database
+*.sqlite

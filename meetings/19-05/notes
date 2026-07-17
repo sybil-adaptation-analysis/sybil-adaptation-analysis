@@ -1,0 +1,33 @@
+my questions:
+- disuss things for cloud storage
+
+how about my current architecture?
+- I find it kinda whack, static files to lesser cpu load upaon search but big files and not opti
+- port dataset to a database for easier/faster lookups?
+
+
+architecture:
+use csv for machine learning.
+
+
+for control groups:
+regression or anomaly detection for similar nodes
+logistic regression
+
+csv for that 
+
+for now keep sqlite db format for joins by FP
+then derive csv file from db
+
+in 2026: doubling of FPs cna be used in the motivation. the fps doubled!!
+
+
+maybe due to bots or AI stuff, some automated tool creating relays?
+see Tor doc, as to how setting up a relay can be automated
+
+
+ok so DDoS is bad as flood is not a 1:1 with relay.
+scrap DDoS in motivation for thesis.
+
+
+(FP = fingerprint)

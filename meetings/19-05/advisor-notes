@@ -1,0 +1,8 @@
+## Meeting Notes 2026-06-19:
+
+- Hauer said he will prepare a VM with the storage/compute for Mathis next Tuesday. TBD how Mathis can access the VM.
+- The thesis registration is done; the deadline is the first week of December;
+- On the reported fingerprints for Sybil attacks, Mathis found out that in the last year (2025-feb 2026), there were the same number of detected fingerprints as between 2021-2025 (~9k fingerprints, 18k total documented). It would be interesting to find an explanation here, and how easy it is to automate the node creation these days.
+- Progress on processing the network and config states database retrievals (data since 2021); we can store these in full format in a local database first (e.g., sqlite), then derive CSVs/jsons for whatever computing job we plan.
+- Once we have the historical databases (both network and attack histories), we will have to find a model/heuristic to create control nodes for the suspicious nodes we have in the database.
+

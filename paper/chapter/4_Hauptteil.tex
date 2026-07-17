@@ -1,0 +1,72 @@
+\section{Hauptteil} \label{sec:hauptteil}
+
+Dieses Kapitel ist repräsentativ für alle weiteren Kapitel der Arbeit und soll im Wesentlichen die richtige Verwendung der Formatvorlage erläutern.
+
+Der Hauptteil stellt die \textbf{Eigenleistung} vor, welche im Rahmen der wissenschaftlichen Arbeit erbracht wurde. \textbf{Grundlagen}, wie etwa Definitionen, gehören nicht in den Hauptteil.
+
+\subsection{Kapitelstruktur} \label{subsec:kapitelstruktur}
+Zwischen Kapitelüberschriften muss mindestens ein kurzer einleitender Text stehen. Die Kapitelstruktur sieht wie folgt aus:
+\begin{itemize}
+    \item \ref{sec:hauptteil} = Kapitel, Gliederungsebene 1
+    \item \ref{subsec:kapitelstruktur}, \ref{subsec:textkoerper}, \ref{subsec:abbildungen}, \ref{subsec:tabellen} und \ref{subsec:abkuerzungen} = Unterkapitel, Gliederungsebene 2
+    \item \ref{subsubsec:beipsiel1}, \ref{subsubsec:beipsiel2}, \ref{subsubsec:beipsiel3} und \ref{subsubsec:beipsiel4} = Gliederungsebene 3 
+\end{itemize}
+
+\subsubsection{Erstes Beispiel der dritten Gliederungsebene} \label{subsubsec:beipsiel1}
+Achten Sie auf eine einheitliche Gliederung: Gliederungsebenen müssen immer mindestens zweifach untergliedert werden. Das bedeutet, dass es, sofern ein Unterkapitel ref{subsec:kapitelstruktur} existiert, ein Unterkapitel \ref{subsec:textkoerper} geben muss. Je nach Umfang lässt sich ein Unterkapitel weiter in eine dritte Gliederungsebene unterteilen (z.\,B. \ref{subsubsec:beipsiel1}). Die einheitliche Gliederung ist ebenso bei der dritten Gliederungsebene zu wahren: Wenn die dritte Gliederungsebene \ref{subsubsec:beipsiel1} existiert, muss es die Gliederungsebene \ref{subsubsec:beipsiel2} geben. Mehr als drei Gliederungsebenen sollen in der Arbeit nicht verwendet werden.
+
+\subsubsection{Zweites Beispiel der dritten Gliederungsebene} \label{subsubsec:beipsiel2}
+\subsubsection{Drittes Beispiel der dritten Gliederungsebene} \label{subsubsec:beipsiel3}
+\subsubsection{Viertes Beispiel der dritten Gliederungsebene} \label{subsubsec:beipsiel4}
+
+\subsection{Textkörper} \label{subsec:textkoerper}
+Die erste Zeile eines Absatzes ist zur besseren Lesbarkeit eingerückt. Dies gilt nicht für Absätze, die sich unmittelbar unter Überschriften, Abbildungen o.\,ä. befinden.
+
+Eventuelle Veränderungen von Formaten wie beispielsweise Schriftgröße oder Schriftart sind nur in Absprache mit dem jeweiligen Betreuer vorzunehmen.
+
+\subsection{Abbildungen} \label{subsec:abbildungen}
+Alle Abbildungen und Bildunterschriften sind linksbündig auszurichten.
+\begin{figure}[tb]
+      \centering 
+      \includegraphics[width=0.4\textwidth]{Pictures/Beispielabbildung1.png}
+      \caption{Grafik SFB C1}
+      \label{fig:SFB}
+\end{figure}
+
+\subsection{Tabellen} \label{subsec:tabellen}
+Das Format der Tabelle ist grundsätzlich frei wählbar.\\
+\begin{table}[ht]
+	\centering
+	\caption{Beispiel für eine Tabelle}
+	\label{tab:tabelle}
+	\begin{tabular}{lcccc}
+        \toprule
+	    \textbf{Tabellenüberschrift 1} & \textbf{Tabellenüberschrift 2} & \textbf{Tabellenüberschrift 3}\\
+		\midrule
+    		Beispielinhalt  & Beispielinhalt    & Beispielinhalt \\
+            Beispielinhalt  & Beispielinhalt    & Beispielinhalt \\
+            Beispielinhalt  & Beispielinhalt    & Beispielinhalt \\
+            Beispielinhalt  & Beispielinhalt    & Beispielinhalt \\
+        \bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{Zitation} \label{subsec:zitation}
+In wissenschaftlichen Arbeiten am FLW wird der IEEE-Zitierstil verwendet. Abweichungen sind in Absprache mit dem Betreuer möglich. Alle Zitationen sind im Text also mit aufsteigenden Zahlen nummeriert. Im Folgenden sind Beispiele zur Verwendung des IEEE-Zitierstil aufgeführt: \\
+
+\noindent \textbf{Einzelne Zitation}
+
+Die Zitation Nummer 1, welche sich vor dem Punkt befindet, bezieht sich ausschließlich auf diesen Satz \cite{niemann_lara_2020}.
+
+Eine Zitation, welche sich hinter dem Punkt befindet, bezieht sich auf alle Sätze des Absatzes, die vor der Zitation stehen. Also bezieht sich die Zitation Nummer 2 auf diesen und den vorherigen Satz. \cite{reining_human_2019} \\
+
+\noindent \textbf{Zwei Zitationen nacheinander}
+
+Zwei Zitationen, welche nacheinander aufgeführt sind, werden durch ein Komma getrennt \cite{masoudinejad_data-sets_2020, reining_towards_2018}. \\
+
+\noindent \textbf{Drei oder mehr Zitationen nacheinander}
+
+Bei drei oder mehr aufeinanderfolgenden Zitationen werden nur die erste und die letzte Zitation angegeben \cite{kinne_process_2021, bayhan_concept_nodate, ramachandran_venkatapathy_decentralized_2021}. Die Zitationen dazwischen sind durch einen Bindestrich symbolisiert \cite{schonberger_offloading_2020, sturm_open_2020, avsar_benchmarking_2021, kirchhof_prsl_2021}.
+
+\subsection{Abkürzungen} \label{subsec:abkuerzungen}
+Häufig verwendete Fachbegriffe können für einen angenehmeren Lesefluss abgekürzt werden. Wird ein Fachbegriff das erste Mal aufgeführt, werden die Langfassung und Abkürzung angegeben, z.\,B. \ac{KLT}, \ac{oMoCap}. Danach findet ausschließlich die Abkürzung Verwendung z.\,B. \ac{KLT}, \ac{oMoCap}.

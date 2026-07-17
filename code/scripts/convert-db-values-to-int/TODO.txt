@@ -1,0 +1,250 @@
+# Database Structure
+
+## Tables
+
+### `consensus_files`
+```
+cid  name                   type     notnull  dflt_value  pk
+---  ---------------------  -------  -------  ----------  --                    
+0    id                     INTEGER  0                    1 
+1    valid_after            TEXT     0                    0 
+2    source_consensus_file  TEXT     0                    0 
+```
+
+note: this table is not usefull for finding control groups
+
+
+### `dir_sources`
+
+```
+cid  name                            type     notnull  dflt_value  pk
+---  ------------------------------  -------  -------  ----------  --
+0    id                              INTEGER  0                    1
+1    consensus_file_id               INTEGER  0                    0
+2    authority_nickname              TEXT     0                    0
+3    authority_identity_fingerprint  TEXT     0                    0
+4    hostname                        TEXT     0                    0
+5    ipv4_address                    TEXT     0                    0
+6    dir_port                        INTEGER  0                    0
+7    or_port                         INTEGER  0                    0
+```
+
+note: this table is not usefull for finding control groups
+
+
+### `consensus_relays`
+look at doc to see which cols are missing
+```
+cid  name                    type     notnull  dflt_value  pk
+---  ----------------------  -------  -------  ----------  --
+0    id                      INTEGER  0                    1
+1    consensus_file_id       INTEGER  0                    0
+2    nickname                TEXT     0                    0
+3    fingerprint             TEXT     0                    0
+4    identity_b64            TEXT     0                    0
+5    digest_b64              TEXT     0                    0
+6    published               TEXT     0                    0 <-- convert unix INT
+7    ip_address              TEXT     0                    0 <-- convert to bit INT
+TODO: split into 3 fields
+    ip_version
+    ip_hi
+    ip_lo
+
+8    or_port                 INTEGER  0                    0
+9    dir_port                INTEGER  0                    0
+10   or_addresses            TEXT     0                    0 <-- rename to or_address, this field should only contain router IPv6 according to doc
+needs subdivision into 4 columns:
+    `ip_version`
+    `ip_hi`
+    `ip_lo`
+    `port`
+    
+11   flags                   TEXT     0                    0 <-- convert to INT
+TODO: generate separate table to link protocol INT to TEXT.
+
+12   tor_version             TEXT     0                    0 <-- to INT
+13   protocol_versions       TEXT     0                    0 <-- to INT
+14   bandwidth               INTEGER  0                    0
+15   unmeasured              INTEGER  0                    0
+16   exit_policy_summary     TEXT     0                    0
+17   ed25519_id              TEXT     0                    0
+18   microdescriptor_digest  TEXT     0                    0
+```
+
+`ip_address`: can be represented as ipv4 or ipv6
+
+TODO: altering tables seems impossible according to sqlite documentation.
+impossible to remove a column, change its type, ...
+so just add a column to the table with the required fields.
+
+look into foreign_keys by FP or ID.
+for this maybe db needs to be redone.
+
+`or_addresses`: 
+has form: "" or "[2001:41d0:401:3100::6bd6]:9001"
+so needs to be split into 4 fields:
+- `ip_version`
+- `ip_hi`
+- `ip_lo`
+- `port`
+
+
+
+### `rejected_fingerprints`
+```
+cid  name         type     notnull  dflt_value  pk
+---  -----------  -------  -------  ----------  --
+0    id           INTEGER  0                    1
+1    fingerprint  TEXT     0                    0
+2    year         INTEGER  0                    0
+3    month        INTEGER  0                    0 
+```
+
+
+### `server_descriptors`
+ADD `or-address` column!!!
+and family
+look at doc to see which cols are missing
+```
+cid  name                      type     notnull  dflt_value  pk
+---  ------------------------  -------  -------  ----------  --
+0    id                        INTEGER  0                    1
+1    fingerprint               TEXT     0                    0
+2    nickname                  TEXT     0                    0
+3    ipv4_address              TEXT     0                    0<-- convert to bit INT
+TODO: split into 3 fields
+    ip_version
+    ip_hi
+    ip_lo
+
+4    or_port                   INTEGER  0                    0
+5    socks_port                INTEGER  0                    0
+6    dir_port                  INTEGER  0                    0
+7    platform                  TEXT     0                    0 <-- convert to INT
+TODO: generate separate table for INT to TEXT referecing of platforms
+
+
+8    protocols                 TEXT     0                    0 <-- convert to INT
+TODO: generate separate table for INT to TEXT referecing of protocols
+
+9    published                 TEXT     0                    0 <-- convert unix INT
+10   uptime                    INTEGER  0                    0
+11   bandwidth_avg             INTEGER  0                    0
+12   bandwidth_burst           INTEGER  0                    0
+13   bandwidth_observed        INTEGER  0                    0
+14   extra_info_digest_sha1    TEXT     0                    0
+15   extra_info_digest_sha256  TEXT     0                    0
+16   source_descriptor_file    TEXT     0                    0
+```
+
+note: `ipv4_address`: can be in ipv6 form
+`protocols`:
+Protocol	Numeric Id
+--------    ----------
+Link	    0
+LinkAuth	1
+Relay	    2
+DirCache	3
+HSDir	    4
+HSIntro	    5
+HSRend	    6
+Desc	    7
+Microdesc	8
+Cons	    9
+Padding	    10
+FlowCtrl	11
+Conflux	    12
+
+followed by the version range <sTART>-<END>
+eX: Cons=1-2, Desc=2-4, FlowCtrl=1
+
+this entry is the same format as TABLE `consensus_relays` col `protocol_versions`.
+
+`plateform`:
+has form: `Tor <version> on <OS>`
+<version>: 
+example: 
+- 0.2.3.5
+- 0.3.2.6-alpha
+- 0.3.2.8-rc 
+
+encoding:
+omit `-*`part.
+
+|  major  |  minor  |  patch  |  build  |
+| 8 bits  | 8 bits  | 8 bits  | 8 bits  |
+
+
+plateform:
+example:
+-  Windows 8 [server]
+- Linux 
+-  Windows 7
+
+
+### `descriptor_exit_policy_rules`
+```
+cid  name           type     notnull  dflt_value  pk
+---  -------------  -------  -------  ----------  --
+0    id             INTEGER  0                    1
+1    descriptor_id  INTEGER  1                    0
+2    rule_order     INTEGER  1                    0
+3    action         INTEGER  1                    0
+4    address_spec   TEXT     1                    0 <-- convert to INT
+TODO: split into 2 columns:
+- network (169.254.0.0) - encoded
+- mask (16)
+5    port_spec      TEXT     1                    0 <-- convert to INT
+```
+
+`descriptor_id`: refers to `id` in `server_descriptors`.
+
+`rule_order`: describes the order of the implemented rule for relay (`1`: first rule, `2`: second rule, ...)
+example of a relay with multiple exit rules: 
+```
+reject 0.0.0.0/8:*
+reject *:25
+reject *:22
+accept *:*
+```
+
+`action`: 
+- `0`: reject
+- `1`: accept
+
+`address_spec`:
+- 0.0.0.0/8 
+- 169.254.0.0/16
+- 127.0.0.0/8 
+- 192.168.0.0/16
+
+`port_spec`:
+appears to only contain "<port>-<port>"  
+no commas in text field from my quick search.
+so split column into to:
+- `port_start`
+- `port_end`
+
+
+
+###  `descriptor_ipv6_policy_rules`
+```
+cid  name           type     notnull  dflt_value  pk
+---  -------------  -------  -------  ----------  --
+0    id             INTEGER  0                    1
+1    descriptor_id  INTEGER  1                    0
+2    action         INTEGER  1                    0
+3    port_start     INTEGER  1                    0
+4    port_end       INTEGER  1                    0
+```
+
+
+for new tables creation:
+
+0. create main table
+1. create linker table
+2. for each entry (in raw dataset)
+    enter encoded_value in main table
+    enter encoded_value and raw_value in linker table
+
+keep track of existing raw_value

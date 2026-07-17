@@ -1,0 +1,47 @@
+Datasets:
+=========
+CollecTor:
+- relay details: https://collector.torproject.org/archive/relay-descriptors/
+- consensuses: https://collector.torproject.org/archive/relay-descriptors/consensuses/
+-- current consensus health monitoring: https://consensus-health.torproject.org/consensus-health.html
+
+
+Tor Metrics (https://metrics.torproject.org/)
+- CollecTor sourcing: https://metrics.torproject.org/collector.html
+
+
+CAIDA: 
+- https://www.caida.org/catalog/datasets/overview/
+- http://www.caida.org/data
+- http://bgpstream.caida.org/
+- https://www.caida.org/catalog/datasets/ipv4_routed_24_topology_dataset/
+
+
+Cymru:  http://www.team-cymru.com (IP-to-AS mapping data)
+GeoLite2: https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/ (IP geolocation)
+churn rate of sybilhunting:  https://nymity.ch/sybilhunting/churn-values/churn-all.csv.bz2
+!!! rejected fingerprints: https://gitlab.torproject.org/tpo/network-health/team/-/wikis/Rejected-fingerprints-found-in-attacks !!! 
+
+
+Tools:
+======
+Chutney: https://gitlab.torproject.org/legacy/trac/-/wikis/doc/TorChutneyGuide
+Tornettools: https://github.com/shadow/tornettools
+Shadow Simulator: https://shadow.github.io/
+TorPS: https://github.com/torps/torps
+OnionPerf - https://gitlab.torproject.org/tpo/network-health/metrics/onionperf/
+MATor - https://www.infsec.cs.uni-saarland.de/projects/anonymity-guarantees/mator.html
+sacnning tool: exitmap (Identifying and Characterizing Sybils in the Tor Network)
+TorFlow: https://github.com/unchartedsoftware/torflow
+sybilhunting: https://nymity.ch/sybilhunting/
+Stem: https://stem.torproject.org/api/descriptor/networkstatus.html
+
+
+
+Tools not in papers:
+====================
+WHOIS: https://www.whois.com/whois/
+Shodan Search Engine: https://www.shodan.io/
+RIPEstat: https://stat.ripe.net/
+DNS archive: https://dnsarchive.net/
+circl passive DNS: https://www.circl.lu/services/passive-dns/

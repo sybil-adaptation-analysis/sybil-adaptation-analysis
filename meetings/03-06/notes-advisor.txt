@@ -1,0 +1,7 @@
+Meeting Notes 2026-07-03:
+-------------------------
+- The VM with 1TB storage is now functional and accessible;
+- The available datasets (consensus, rejected, relay) can be imported and operated on a local SQLite database, but some batching might be required to avoid running out of space; TBD if importing in smaller batches -> compressing the raw batch with tar.zst/tar.xz helps with space;
+- Also to be investigated if there are compression techniques for SQLite directly;
+- Once the databases are fully imported and stable, we can work on specialized smaller datasets: e.g., dedicated CSV for computing the control groups for each suspicious node.
+
