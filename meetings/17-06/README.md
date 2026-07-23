@@ -36,8 +36,6 @@ find how many samples are per each:
 use fancy SQL queries for that
 
 
-will the same principle work for IPaddresses with how I plan on encoding IP addresses?
-
 ## for `plateform`
 same
 see balance, view count by distinct plateform.
@@ -46,6 +44,8 @@ for very niche pplatforms create a `other` class with all the rare plateform (1 
 ## for IPs
 169.172.1.1 might encode far from 169.172.3. needs to be verified
 check for other fields where encodings might bring big gaps eventhough they should be close to one another.
+
+-> dont group by (IP to INT) value but by IP country / ASN.
 
 ## for nicknames
 How to encode nicknames?

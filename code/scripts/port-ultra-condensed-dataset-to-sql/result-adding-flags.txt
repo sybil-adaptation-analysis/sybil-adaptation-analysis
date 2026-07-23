@@ -1,0 +1,10 @@
+cmd:
+python3 add_consensus_flags_to_descriptors.py --db cp-ultra_condensed.sqlite --batch-size 10000 --commit-every-consensus 10 ../../consensuses/ 
+
+
+result:
+Descriptor rows examined:      2258862 
+Descriptor rows updated:       2258862
+Consensus files parsed:        71129
+Relay absent from consensus:   347677
+No consensus at/after publish: 0

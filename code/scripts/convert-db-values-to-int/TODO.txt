@@ -88,6 +88,9 @@ so needs to be split into 4 fields:
 - `ip_lo`
 - `port`
 
+`flags`:
+
+
 
 
 ### `rejected_fingerprints`
