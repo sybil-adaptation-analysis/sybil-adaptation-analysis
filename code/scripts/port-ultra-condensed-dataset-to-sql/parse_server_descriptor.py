@@ -194,21 +194,21 @@ def parse_server_descriptor(path):
 
         "platform": None,
         "protocols": None,
-        "published": None,
-        "uptime": None,
+        "published": 0,
+        "uptime": 0,
 
-        "bandwidth_avg": None,
-        "bandwidth_burst": None,
-        "bandwidth_observed": None,
+        "bandwidth_avg": 0,
+        "bandwidth_burst": 0,
+        "bandwidth_observed": 0,
 
         "or_address": None,
-        "or_address_port": None,
+        "or_address_port": 0,
 
-        "allow_single_hop_exits": None,
-        "hidden_service_dir": None ,
-        "hibernating": None ,
-        "caches_extra_info": None,
-        "tunnelled_dir_server": None,
+        "allow_single_hop_exits": 0,
+        "hidden_service_dir": 0,
+        "hibernating": 0,
+        "caches_extra_info": 0,
+        "tunnelled_dir_server": 0,
 
         "exit_policy_rules": [],
         "ipv6_policy_rules": [],
@@ -256,7 +256,7 @@ def parse_server_descriptor(path):
                         "platform "
                     )
 
-                elif keyword == "proto":
+                elif keyword in ["proto", "protocols"]:
                     descriptor["protocols"] = line.removeprefix(
                         "proto "
                     )

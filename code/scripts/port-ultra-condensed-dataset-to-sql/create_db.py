@@ -50,20 +50,20 @@ right now, this item can practically only be used to advertise a single IPv6 end
             platform TEXT,
             protocols TEXT,
             published INTEGER,
-            uptime INTEGER,
+            uptime INTEGER DEFAULT 0,
 
-            bandwidth_avg INTEGER,
-            bandwidth_burst INTEGER,
-            bandwidth_observed INTEGER,
+            bandwidth_avg INTEGER DEFAULT 0,
+            bandwidth_burst INTEGER DEFAULT 0,
+            bandwidth_observed INTEGER DEFAULT 0,
 
             or_address TEXT,
-            or_address_port INTEGER,
+            or_address_port INTEGER DEFAULT 0,
 
-            allow_single_hop_exits INTEGER,
-            hidden_service_dir INTEGER,
-            hibernating INTEGER,
-            caches_extra_info INTEGER,
-            tunnelled_dir_server INTEGER,
+            allow_single_hop_exits INTEGER DEFAULT 0,
+            hidden_service_dir INTEGER DEFAULT 0,
+            hibernating INTEGER DEFAULT 0,
+            caches_extra_info INTEGER DEFAULT 0,
+            tunnelled_dir_server INTEGER DEFAULT 0,
             
             source_descriptor_file TEXT NOT NULL UNIQUE
         );

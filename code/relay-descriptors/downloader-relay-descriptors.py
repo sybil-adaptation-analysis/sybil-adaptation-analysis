@@ -5,6 +5,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://collector.torproject.org/archive/relay-descriptors/server-descriptors/"
+BASE_URL = "https://metrics.torproject.org/collector/archive/relay-descriptors/server-descriptors/"
 OUT_DIR = Path(".")
 OUT_DIR.mkdir(exist_ok=True)
 
