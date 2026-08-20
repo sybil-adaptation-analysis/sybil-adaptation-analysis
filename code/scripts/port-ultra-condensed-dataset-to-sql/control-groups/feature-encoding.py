@@ -180,8 +180,8 @@ print("Features used for matching:", len(feat_cols))
 for col in f:
     print("COL " + col + ": ", f[col].dtype)
 
-# STEP 6. Encode and scale
 
+# STEP 6. Encode and scale
 X = f[feat_cols].fillna(f[feat_cols].median())
 Xs = pd.DataFrame(StandardScaler().fit_transform(X), columns=feat_cols, index=f.index)
 labels = f["label"]
@@ -190,9 +190,8 @@ Xs.describe().round(2).T[["mean", "std", "min", "max"]].head()
 
 
 
-# k-Nearest Neighbour
+# STEP 7. k-Nearest Neighbour
 K = 10
-
 
 def match_propensity(Xs, labels, strata, k=K, threshold=0.2, replacement=True):
     # Compute the probability that a node is rejected using a LogisticRegression, save it into ps (propensity score)
@@ -272,7 +271,7 @@ print(
 matches_p.head()
 
 
-# threshold trade-off
+# STEP 8. threshold trade-off
 rows = []
 for cal in [None, 0.05, 0.02, 0.01, 0.005]:
     mm, _ = match_propensity(Xs, labels, strata, threshold=cal, replacement = False)
@@ -331,7 +330,10 @@ print(
 bal[["before", "after"]].round(3)
 
 
-# STEP 10. Export control groups
+# STEP 10.0. Visualisation
+
+
+# STEP 10.1. Export control groups
 
 out = matches_final.copy()
 out["case_fingerprint"] = out["case_idx"].map(fp_map)

@@ -77,7 +77,6 @@ I have a csv with control groups.
 They are not good, but I have smth.
 
 
-
 # for stats with ctrl groups
 see what could I change for a benign to be considered rejected
 
@@ -93,5 +92,38 @@ plot that and serves
 Histogram:
 How much time it took.
 
+
+next steps
+---------
+play with rejected plot their history
+
+10 rej derive ctrl group from them
+extract stats on them (avg bandwith avg platform)
+
+figure out what stats to derive
+
+bring up other features for k neighbour
+like noutry IP asn
+
+prob with control groups
+
+
+do we want overlapping ctrl groups?
+is this a common pattern
+keeping join nodes brings more data more value.
+if we remove, ctrl groups might then be far of
+set limit of how often ctrlnode can be reused likein max 10 groups
+stats would be stringer when reusing ctrl nodecs
+check how much is reused
+
+visualisation: pcs1, lot high dimension to 2d
+
+DEBUG WITH SAMLLER SET OF CTRL GROUPS
+
+
+for next session:
+- histogram
+- small scale ctrl group over 10-15 rej nodes
+- debug ctrl groups, hav them be similar but also have differences that stand out.
 
 

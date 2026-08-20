@@ -1,0 +1,138 @@
+from load_data import (
+    load_data,
+    drop_unused_columns,
+)
+from feature_engineering import build_features
+from leakage_check import remove_leaky_features
+from scale_features import encode_and_scale
+from propensity_matching import match_propensity
+from caliper_analysis import evaluate_calipers
+from balance_verification import (
+    DEFAULT_CAL,
+    verify_balance,
+)
+from visualize_balance import plot_love_plot
+from visualize_similarity import plot_matched_projection
+from export_controls import export_control_groups
+
+
+DB_PATH = "../corrected_joined.sqlite"
+TABLE = "joined_dataset"
+OUTPUT_CSV = "control_groups.csv"
+
+K = 10
+INITIAL_THRESHOLD = 0.2
+
+
+def main():
+    # load_data.py
+    # STEP 1 / 2: read joined SQLite dataset.
+    df, fp_map = load_data(
+        db_path=DB_PATH,
+        table=TABLE,
+    )
+
+    # STEP 3: remove identifiers / currently unused fields.
+    df = drop_unused_columns(df)
+
+
+    # feature_engineering.py
+    # STEP 4: feature engineering.
+    f = build_features(df)
+
+    # leakage_check.py
+    # STEP 5: automatic leakage detection.
+    feat_cols, leak = remove_leaky_features(f)
+
+    # scale_features.py
+    # STEP 6: fill missing values and scale.
+    Xs, labels, strata = encode_and_scale(
+        f,
+        feat_cols,
+    )
+
+    # propensity_matching.py
+    # STEP 7: initial propensity matching.
+    matches_p, ps = match_propensity(
+        Xs,
+        labels,
+        strata,
+        k=K,
+        threshold=INITIAL_THRESHOLD,
+    )
+
+    print(
+        f"Propensity (threshold {INITIAL_THRESHOLD}): "
+        f"{len(matches_p)} pairs | "
+        f"{matches_p.case_idx.nunique()} cases matched"
+    )
+
+    print(matches_p.head())
+
+    # caliper_analysis.py
+    # STEP 8: threshold / caliper trade-off.
+    caliper_results = evaluate_calipers(
+        Xs,
+        labels,
+        strata,
+        feat_cols,
+    )
+
+    # balance_verification.py
+    # STEP 9: final balance verification.
+    matches_final, bal = verify_balance(
+        Xs,
+        labels,
+        strata,
+        feat_cols,
+        cal=DEFAULT_CAL,
+    )
+
+    # visualize_balance.py
+    # STEP 10.0: visualisation.
+    plot_love_plot(
+        bal,
+        DEFAULT_CAL,
+    )
+
+    # STEP 10.1: PCA
+    plot_matched_projection(
+        Xs,
+        matches_final,
+        method="pca",
+    )
+
+
+    # STEP 10.2: t-SNE
+    plot_matched_projection(
+        Xs,
+        matches_final,
+        method="tsne",
+    )
+
+    # export_controls.py
+    # STEP 11: export control groups.
+    #out = export_control_groups(
+    #   matches_final,
+    #   fp_map,
+    #   output_path=OUTPUT_CSV,
+    #)
+
+    return {
+        "features": f,
+        "feature_columns": feat_cols,
+        "leakage": leak,
+        "scaled_features": Xs,
+        "labels": labels,
+        "strata": strata,
+        "propensity_scores": ps,
+        "initial_matches": matches_p,
+        "caliper_results": caliper_results,
+        "final_matches": matches_final,
+        "balance": bal,
+        #"output": out,
+    }
+
+
+if __name__ == "__main__":
+    main()
