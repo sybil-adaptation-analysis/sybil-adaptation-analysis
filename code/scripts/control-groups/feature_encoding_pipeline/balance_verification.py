@@ -8,6 +8,9 @@ DEFAULT_CAL = 0.2
 
 
 def smd(a, b):
+    """
+    Standardized mean difference.
+    """
     d = np.sqrt(
         (
             a.var(ddof=1)
@@ -26,6 +29,11 @@ def verify_balance(
     feat_cols,
     cal=DEFAULT_CAL,
 ):
+    """
+    Run the final matching and compare feature balance before and after.
+
+    This reproduces STEP 9 of the original script.
+    """
     matches_final, _ = match_propensity(
         Xs,
         labels,

@@ -4,10 +4,12 @@
 
 # ignore database
 *.sqlite
+*.db
 
 # ignore dataset
 code/relay-descriptors/
 code/consensuses/
+code/backup/
 
 # untrack pycaches
 __pycache__/

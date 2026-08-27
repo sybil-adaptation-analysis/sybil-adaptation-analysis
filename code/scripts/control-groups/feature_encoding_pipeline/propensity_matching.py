@@ -14,6 +14,12 @@ def match_propensity(
     threshold=0.2,
     replacement=True,
 ):
+    """
+    Compute propensity scores with LogisticRegression, then perform
+    k-nearest-neighbour matching within each year/month stratum.
+
+    This is STEP 7 of the original script.
+    """
     lr = LogisticRegression(max_iter=1000).fit(
         Xs.values,
         labels.values,

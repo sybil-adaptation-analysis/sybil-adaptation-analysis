@@ -1,0 +1,102 @@
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2019-10/1/f/1f9c7d714cc1395bc409dad587a98bdffdd4adcd
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2019-10/8/b/8b3020a4f191f37fba336d2660359530d37570cf
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2019-10/8/b/8b4e94a1a7af5a33373ee3b96f845c8bc553f119
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2019-10/8/b/8ba1c6b09915fea198d764a0ebbad56e5fc14ef5
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2019-10/a/1/a170816824ea01a28db34230570389eddd977d71
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2019-10/d/5/d51cba8c857713de6157ad13edfef5de6908314d
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2019-10/d/c/dca57a4b388e2e954883ff6fb623cdd53d9c09d0
+
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2021-05/1/b/1bbfb0bcd45e55e7d4971c8651d037216ba89fcf
+/home/matvil/repo/code/relay-descriptors/server-descriptors-2021-05/8/d/8d7aede368728e344eb137680688c1d47facfca7
+
+
+
+
+subsample on year 2022:
+matvil@oespel:~/repo/code/scripts/generate-db-with-valid-and-running-rejected-fingerprints$ grep -rh '^s ' consensuses/consensuses-2022-* | grep -v 'Running' | head
+
+matvil@oespel:~/repo/code/scripts/generate-db-with-valid-and-running-rejected-fingerprints$ grep -rh '^s ' consensuses/consensuses-2022-* | grep -v 'Valid' | head
+
+both return nothing => all servers appear to have valid flag and running flag in 2022.
+
+
+reformulate the problem:
+last Valid+Running consensus state of each fingerprint/month first, then take the descriptor digest referenced by that exact consensus
+
+February 1–2 consensuses are still referencing the same descriptor. If it's also the last referenced descriptor at the end of February, then the same server descriptor could legitimately represent more than one monthly consensus snapshot.
+
+the same physical descriptor can legitimately produce two final rows-> 
+
+fingerprint | published           | consensus_time
+FP_A        | 2022-01-30 18:00:00 | 2022-01-31 23:00:00
+FP_A        | 2022-01-30 18:00:00 | 2022-02-28 23:00:00
+
+
+
+old_id  consensus_time   new_id
+123     Jan 31 23:00     501
+123     Feb 28 23:00     502
+
+
+checks for failures:
+duplicate mapping
+→ one monthly snapshot maps to multiple final rows
+
+missing mapping
+→ one or more selected snapshots never made it into descriptor_map
+
+!!!
+routers that do not have the Valid flag are omitted from the consensus entirely. Likewise, relays without the Running flag are omitted 
+from the consensus
+> https://spec.torproject.org/dir-spec/consensus-formats.html
+
+Valid — has been ‘validated’. Clients before 0.2.9.4-alpha would not use routers without this flag by default. Currently, relays without this flag are omitted from the consensus, and current (post-0.2.9.4-alpha) clients assume that every listed relay has this flag.
+Running — is currently usable over all its published ORPorts. (Authorities ignore IPv6 ORPorts unless configured to check IPv6 reachability.) Relays without this flag are omitted from the consensus, and current clients (since 0.2.9.4-alpha) assume that every listed relay has this flag.
+!!!
+
+
+`python3 main.py --descriptors server-descriptors/ --consensuses consensuses/ --rejected rejected-fingerprints/all-rejected-fingerprints.json --output tor_2023_valid_running.db`
+
+5,580,000 descriptors imported
+
+Importing consensuses...
+
+Importing rejected fingerprints...
+
+Creating indexes...
+
+Condensing dataset...
+Selecting last Valid + Running consensus per fingerprint/month...
+Selected descriptor snapshots: 108,571
+
+Done.
+Descriptors: 108,571
+Fingerprints: 23,333
+
+
+
+
+`python3 joiner.py`
+Rows: 108,571
+Fingerprints: 23,333
+Rejected rows: 924
+Rejected fingerprints: 646
+Non-rejected fingerprints: 22,687
+Saved to: tor_2023_joined.sqlite
+
+sqlite3 tor_2023_joined.sqlite
+-- Loading resources from /home/matvil/.sqliterc
+SQLite version 3.46.1 2024-08-13 09:16:08
+Enter ".help" for usage hints.
+sqlite> SELECT
+    rejected,
+    COUNT(*) AS rows,
+    COUNT(DISTINCT fingerprint) AS fingerprints
+FROM joined_dataset
+GROUP BY rejected;
+rejected  rows    fingerprints
+--------  ------  ------------
+0         107647  22687
+1         924     646
+
+

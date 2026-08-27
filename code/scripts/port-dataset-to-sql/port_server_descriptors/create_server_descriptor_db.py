@@ -1,4 +1,4 @@
-import sqlite
+import sqlite3
 
 def init_db(conn):
     conn.execute("PRAGMA foreign_keys = ON")

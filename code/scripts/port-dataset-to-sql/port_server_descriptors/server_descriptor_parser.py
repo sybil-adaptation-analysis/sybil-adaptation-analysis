@@ -243,6 +243,10 @@ def parse_server_descriptor(path):
                     descriptor["protocols"] = line.removeprefix(
                         "proto "
                     )
+                elif keyword == "protocols":
+                    descriptor["protocols"] = line.removeprefix(
+                        "protocols "
+                    )
 
                 elif keyword == "published" and len(parts) >= 3:
                     descriptor["published"] = (

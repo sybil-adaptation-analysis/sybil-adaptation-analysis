@@ -16,6 +16,51 @@ def plot_matched_projection(
     connect_pairs=True,
     output_path=None,
 ):
+    """
+    Plot rejected fingerprints and their matched controls using PCA or t-SNE.
+
+    Parameters
+    ----------
+    Xs : pandas.DataFrame or numpy.ndarray
+        Encoded and scaled feature matrix.
+
+    matches : iterable
+        Matched pairs in the form:
+
+            [
+                (rejected_index, control_index),
+                ...
+            ]
+
+        The indices must refer to rows in Xs.
+
+    method : {"pca", "tsne"}
+        Dimensionality-reduction method.
+
+    fingerprint_map : pandas.Series, dict or None
+        Optional mapping from row index to relay fingerprint.
+
+    random_state : int
+        Random seed used by t-SNE.
+
+    perplexity : float
+        t-SNE perplexity. It is automatically reduced when the matched
+        dataset is small.
+
+    connect_pairs : bool
+        Draw a line between each rejected fingerprint and its control.
+
+    output_path : str or None
+        If supplied, save the plot to this path.
+
+    Returns
+    -------
+    projection : pandas.DataFrame
+        Coordinates and metadata for every plotted relay.
+
+    model
+        Fitted PCA or t-SNE object.
+    """
     if isinstance(Xs, pd.DataFrame):
         features = Xs.copy()
     else:

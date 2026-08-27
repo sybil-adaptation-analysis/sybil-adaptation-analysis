@@ -14,9 +14,12 @@ from balance_verification import (
 from visualize_balance import plot_love_plot
 from visualize_similarity import plot_matched_projection
 from export_controls import export_control_groups
+from propensity_score_evaluation import plot_propensity_scores
+from visualise_distance_rejected_control import plot_match_distances
+from control_group_reusage_count import plot_control_reuse
 
 
-DB_PATH = "../corrected_joined.sqlite"
+DB_PATH = "../tor_2023_joined.sqlite"
 TABLE = "joined_dataset"
 OUTPUT_CSV = "control_groups.csv"
 
@@ -95,20 +98,30 @@ def main():
         DEFAULT_CAL,
     )
 
+    # plot propensity validation
+    plot_propensity_scores(ps, labels)
+    
+    # plot distance between rejected and control
+    plot_match_distances(matches_final, DEFAULT_CAL)
+
+    # plot ctrl group reuse
+    plot_control_reuse(matches_final)
+
+
     # STEP 10.1: PCA
-    plot_matched_projection(
-        Xs,
-        matches_final,
-        method="pca",
-    )
-
-
-    # STEP 10.2: t-SNE
-    plot_matched_projection(
-        Xs,
-        matches_final,
-        method="tsne",
-    )
+#    plot_matched_projection(
+#        Xs,
+#        matches_final,
+#        method="pca",
+#    )
+#
+#
+#    # STEP 10.2: t-SNE
+#    plot_matched_projection(
+#        Xs,
+#        matches_final,
+#        method="tsne",
+#    )
 
     # export_controls.py
     # STEP 11: export control groups.

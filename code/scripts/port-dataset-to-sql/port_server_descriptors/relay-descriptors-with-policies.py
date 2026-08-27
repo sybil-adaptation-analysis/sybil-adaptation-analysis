@@ -188,6 +188,7 @@ def main():
         for path in iter_descriptor_files(source_dirs):
             try:
                 descriptor = parse_server_descriptor(path)
+                print("descriptor file found: ", path)
 
                 if descriptor["fingerprint"] is None:
                     print(

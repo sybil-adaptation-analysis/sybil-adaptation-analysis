@@ -7,6 +7,10 @@ DEFAULT_TABLE = "joined_dataset"
 
 
 def load_data(db_path=DEFAULT_DB_PATH, table=DEFAULT_TABLE):
+    """
+    Load the joined dataset from SQLite and keep a fingerprint map
+    for the final export.
+    """
     with sqlite3.connect(db_path) as conn:
         df = pd.read_sql(f"SELECT * FROM {table}", conn)
 
@@ -18,15 +22,22 @@ def load_data(db_path=DEFAULT_DB_PATH, table=DEFAULT_TABLE):
 
 
 def drop_unused_columns(df):
+    """
+    Drop identifier columns and columns that are not yet encoded as features.
+
+    This reproduces STEP 3 of the original script.
+    """
     id_cols = [
         "id",
         "fingerprint",
         "source_descriptor_file",
     ]
 
-    # TODO: integrate these into feature engineering later.
+    # TODO: test with removal of features: flag_valid and flag_is_running
     todos = [
         "ipv4_address",
+        #"flag_valid", 
+        #"flag_running",
         #"protocols",
         #"exit_policy_rules",
         #"ipv6_policy_rules",

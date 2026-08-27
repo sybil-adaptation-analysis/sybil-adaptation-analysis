@@ -3,6 +3,11 @@ def export_control_groups(
     fp_map,
     output_path="control_groups.csv",
 ):
+    """
+    Convert matched DataFrame indices back to relay fingerprints and export CSV.
+
+    This reproduces STEP 10.1 of the original script.
+    """
     out = matches_final.copy()
 
     out["case_fingerprint"] = (

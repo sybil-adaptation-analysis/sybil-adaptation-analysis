@@ -1,4 +1,12 @@
 def remove_leaky_features(f):
+    """
+    Detect binary features that are strongly associated with the rejected label
+    according to the same rule used in the original script.
+
+    Returns:
+        feat_cols: feature names retained for matching
+        leak: list of (feature, benign_probability, rejected_probability)
+    """
     feat_cols = [
         c
         for c in f.columns
