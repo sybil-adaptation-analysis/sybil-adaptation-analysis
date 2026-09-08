@@ -6,6 +6,7 @@ db_path = "/home/matvil/sybil-adaptation-analysis/code/tor_network.sqlite"
 con = sqlite3.connect("db_path")
 cur = con.cursor()
 
+
 # encoders
 def ip_encoder(ip: str) -> tuple[int, int, int]:
     """
@@ -28,15 +29,10 @@ def ip_encoder(ip: str) -> tuple[int, int, int]:
     ip_lo = value & ((1 << 64) - 1)
 
     return 6, ip_hi, ip_lo
-    
-    
 
-def 
-
-def 
 
 # TABLE consensus_relay
-'''
+"""
     published -> unix timestamp
     ip_address
         -> ip_version
@@ -53,14 +49,11 @@ def
     tor_version
         -> tor_version_int
         -> protocol_version_int
-'''
-
-
-
+"""
 
 
 # TABLE server_descriptors
-'''
+"""
     ip_v4_address
         -> ip_version
         -> ip_hi
@@ -70,11 +63,11 @@ def
     protocols
         -> protocols_int (maybe need table)
     published -> unix timestamp
-'''
+"""
 
 
 # TABLE descriptor_exit_policy_rules
-'''
+"""
     address_spec
         -> network (169.254.0.0 encoded)
             -> address_spec_network_ip_version
@@ -84,4 +77,4 @@ def
     port_spec
         -> port_start
         -> port_end
-'''
+"""

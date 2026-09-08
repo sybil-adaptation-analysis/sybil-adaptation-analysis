@@ -1,5 +1,6 @@
 import sqlite3
 
+
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS consensus_files (

@@ -166,26 +166,18 @@ def parse_port_ranges(port_spec):
             end = start
 
         if not 1 <= start <= 65535:
-            raise ValueError(
-                f"Invalid starting port: {start}"
-            )
+            raise ValueError(f"Invalid starting port: {start}")
 
         if not 1 <= end <= 65535:
-            raise ValueError(
-                f"Invalid ending port: {end}"
-            )
+            raise ValueError(f"Invalid ending port: {end}")
 
         if start > end:
-            raise ValueError(
-                f"Invalid port range: {start}-{end}"
-            )
+            raise ValueError(f"Invalid port range: {start}-{end}")
 
         ranges.append((start, end))
 
     if not ranges:
-        raise ValueError(
-            f"No valid ports found in: {port_spec}"
-        )
+        raise ValueError(f"No valid ports found in: {port_spec}")
 
     return ranges
 
@@ -205,9 +197,7 @@ def parse_exit_policy_line(line):
     parts = line.split(maxsplit=1)
 
     if len(parts) != 2:
-        raise ValueError(
-            f"Invalid exit-policy rule: {line}"
-        )
+        raise ValueError(f"Invalid exit-policy rule: {line}")
 
     action_text, target = parts
 
@@ -218,14 +208,10 @@ def parse_exit_policy_line(line):
         action = 0
 
     else:
-        raise ValueError(
-            f"Unknown exit-policy action: {action_text}"
-        )
+        raise ValueError(f"Unknown exit-policy action: {action_text}")
 
     if ":" not in target:
-        raise ValueError(
-            f"Missing ':' in exit-policy rule: {line}"
-        )
+        raise ValueError(f"Missing ':' in exit-policy rule: {line}")
 
     # rsplit is safer than split because an address may contain colons.
     address_spec, port_spec = target.rsplit(":", 1)
@@ -234,14 +220,10 @@ def parse_exit_policy_line(line):
     port_spec = port_spec.strip()
 
     if not address_spec:
-        raise ValueError(
-            f"Missing address specification: {line}"
-        )
+        raise ValueError(f"Missing address specification: {line}")
 
     if not port_spec:
-        raise ValueError(
-            f"Missing port specification: {line}"
-        )
+        raise ValueError(f"Missing port specification: {line}")
 
     # Validate the port syntax.
     # The original compact port text is stored in the database.
@@ -268,17 +250,13 @@ def parse_ipv6_policy_line(line):
     prefix = "ipv6-policy "
 
     if not line.startswith(prefix):
-        raise ValueError(
-            f"Invalid IPv6 policy line: {line}"
-        )
+        raise ValueError(f"Invalid IPv6 policy line: {line}")
 
-    value = line[len(prefix):].strip()
+    value = line[len(prefix) :].strip()
     parts = value.split(maxsplit=1)
 
     if len(parts) != 2:
-        raise ValueError(
-            f"Invalid IPv6 policy: {line}"
-        )
+        raise ValueError(f"Invalid IPv6 policy: {line}")
 
     action_text, port_spec = parts
 
@@ -289,18 +267,18 @@ def parse_ipv6_policy_line(line):
         action = 0
 
     else:
-        raise ValueError(
-            f"Unknown IPv6 policy action: {action_text}"
-        )
+        raise ValueError(f"Unknown IPv6 policy action: {action_text}")
 
     rules = []
 
     for port_start, port_end in parse_port_ranges(port_spec):
-        rules.append({
-            "action": action,
-            "port_start": port_start,
-            "port_end": port_end,
-        })
+        rules.append(
+            {
+                "action": action,
+                "port_start": port_start,
+                "port_end": port_end,
+            }
+        )
 
     return rules
 
@@ -308,42 +286,29 @@ def parse_ipv6_policy_line(line):
 def parse_server_descriptor(path):
     descriptor = {
         "fingerprint": None,
-
         "nickname": None,
         "ipv4_address": None,
         "or_port": None,
         "socks_port": None,
         "dir_port": None,
-
         "platform": None,
         "protocols": None,
         "published": None,
         "uptime": None,
-
         "bandwidth_avg": None,
         "bandwidth_burst": None,
         "bandwidth_observed": None,
-
         "extra_info_digest_sha1": None,
         "extra_info_digest_sha256": None,
-
         "source_descriptor_file": str(path),
-
         "exit_policy_rules": [],
         "ipv6_policy_rules": [],
     }
 
-    with path.open(
-        "r",
-        encoding="utf-8",
-        errors="replace"
-    ) as file:
+    with path.open("r", encoding="utf-8", errors="replace") as file:
         in_ignored_block = False
 
-        for line_number, raw_line in enumerate(
-            file,
-            start=1
-        ):
+        for line_number, raw_line in enumerate(file, start=1):
             line = raw_line.strip()
 
             if not line:
@@ -372,9 +337,7 @@ def parse_server_descriptor(path):
             try:
                 if keyword == "router":
                     if len(parts) < 6:
-                        raise ValueError(
-                            f"Invalid router line: {line}"
-                        )
+                        raise ValueError(f"Invalid router line: {line}")
 
                     descriptor["nickname"] = parts[1]
                     descriptor["ipv4_address"] = parts[2]
@@ -383,122 +346,68 @@ def parse_server_descriptor(path):
                     descriptor["dir_port"] = int(parts[5])
 
                 elif keyword == "platform":
-                    descriptor["platform"] = line[
-                        len("platform "):
-                    ]
+                    descriptor["platform"] = line[len("platform ") :]
 
                 elif keyword == "proto":
-                    descriptor["protocols"] = line[
-                        len("proto "):
-                    ]
-                elif keyword == "protocols": # for old protocol version
-                    descriptor["protocols"] = line[
-                        len("protocol "):
-                    ]
+                    descriptor["protocols"] = line[len("proto ") :]
+                elif keyword == "protocols":  # for old protocol version
+                    descriptor["protocols"] = line[len("protocol ") :]
 
                 elif keyword == "published":
                     if len(parts) < 3:
-                        raise ValueError(
-                            f"Invalid published line: {line}"
-                        )
+                        raise ValueError(f"Invalid published line: {line}")
 
-                    descriptor["published"] = (
-                        f"{parts[1]} {parts[2]}"
-                    )
+                    descriptor["published"] = f"{parts[1]} {parts[2]}"
 
                 elif keyword == "fingerprint":
-                    fingerprint_value = line[
-                        len("fingerprint "):
-                    ]
+                    fingerprint_value = line[len("fingerprint ") :]
 
-                    descriptor["fingerprint"] = (
-                        sanitize_fingerprint(
-                            fingerprint_value
-                        )
-                    )
+                    descriptor["fingerprint"] = sanitize_fingerprint(fingerprint_value)
 
                 elif keyword == "uptime":
                     if len(parts) < 2:
-                        raise ValueError(
-                            f"Invalid uptime line: {line}"
-                        )
+                        raise ValueError(f"Invalid uptime line: {line}")
 
                     descriptor["uptime"] = int(parts[1])
 
                 elif keyword == "bandwidth":
                     if len(parts) < 4:
-                        raise ValueError(
-                            f"Invalid bandwidth line: {line}"
-                        )
+                        raise ValueError(f"Invalid bandwidth line: {line}")
 
-                    descriptor["bandwidth_avg"] = int(
-                        parts[1]
-                    )
+                    descriptor["bandwidth_avg"] = int(parts[1])
 
-                    descriptor["bandwidth_burst"] = int(
-                        parts[2]
-                    )
+                    descriptor["bandwidth_burst"] = int(parts[2])
 
-                    descriptor["bandwidth_observed"] = int(
-                        parts[3]
-                    )
+                    descriptor["bandwidth_observed"] = int(parts[3])
 
                 elif keyword == "extra-info-digest":
                     if len(parts) < 2:
-                        raise ValueError(
-                            "Invalid extra-info-digest "
-                            f"line: {line}"
-                        )
+                        raise ValueError("Invalid extra-info-digest " f"line: {line}")
 
-                    descriptor[
-                        "extra_info_digest_sha1"
-                    ] = parts[1]
+                    descriptor["extra_info_digest_sha1"] = parts[1]
 
                     if len(parts) >= 3:
-                        descriptor[
-                            "extra_info_digest_sha256"
-                        ] = parts[2]
+                        descriptor["extra_info_digest_sha256"] = parts[2]
 
                 elif keyword in {"accept", "reject"}:
                     rule = parse_exit_policy_line(line)
 
-                    rule["rule_order"] = (
-                        len(
-                            descriptor[
-                                "exit_policy_rules"
-                            ]
-                        ) + 1
-                    )
+                    rule["rule_order"] = len(descriptor["exit_policy_rules"]) + 1
 
-                    descriptor[
-                        "exit_policy_rules"
-                    ].append(rule)
+                    descriptor["exit_policy_rules"].append(rule)
 
                 elif keyword == "ipv6-policy":
-                    ipv6_rules = parse_ipv6_policy_line(
-                        line
-                    )
+                    ipv6_rules = parse_ipv6_policy_line(line)
 
-                    current_order = len(
-                        descriptor["ipv6_policy_rules"]
-                    )
+                    current_order = len(descriptor["ipv6_policy_rules"])
 
-                    for offset, rule in enumerate(
-                        ipv6_rules,
-                        start=1
-                    ):
-                        rule["rule_order"] = (
-                            current_order + offset
-                        )
+                    for offset, rule in enumerate(ipv6_rules, start=1):
+                        rule["rule_order"] = current_order + offset
 
-                        descriptor[
-                            "ipv6_policy_rules"
-                        ].append(rule)
+                        descriptor["ipv6_policy_rules"].append(rule)
 
             except ValueError as error:
-                raise ValueError(
-                    f"{path}, line {line_number}: {error}"
-                ) from error
+                raise ValueError(f"{path}, line {line_number}: {error}") from error
 
     return descriptor
 
@@ -506,25 +415,24 @@ def parse_server_descriptor(path):
 def insert_descriptor(conn, descriptor):
     cursor = conn.cursor()
 
-    cursor.execute("""
+    cursor.execute(
+        """
         SELECT id
         FROM server_descriptors
         WHERE source_descriptor_file = ?
-    """, (
-        descriptor["source_descriptor_file"],
-    ))
+    """,
+        (descriptor["source_descriptor_file"],),
+    )
 
     existing = cursor.fetchone()
 
     if existing is not None:
-        print(
-            "Skipping, already imported: "
-            f"{descriptor['source_descriptor_file']}"
-        )
+        print("Skipping, already imported: " f"{descriptor['source_descriptor_file']}")
 
         return False
 
-    cursor.execute("""
+    cursor.execute(
+        """
         INSERT INTO server_descriptors (
             fingerprint,
 
@@ -555,34 +463,32 @@ def insert_descriptor(conn, descriptor):
             ?, ?,
             ?
         )
-    """, (
-        descriptor["fingerprint"],
-
-        descriptor["nickname"],
-        descriptor["ipv4_address"],
-        descriptor["or_port"],
-        descriptor["socks_port"],
-        descriptor["dir_port"],
-
-        descriptor["platform"],
-        descriptor["protocols"],
-        descriptor["published"],
-        descriptor["uptime"],
-
-        descriptor["bandwidth_avg"],
-        descriptor["bandwidth_burst"],
-        descriptor["bandwidth_observed"],
-
-        descriptor["extra_info_digest_sha1"],
-        descriptor["extra_info_digest_sha256"],
-
-        descriptor["source_descriptor_file"],
-    ))
+    """,
+        (
+            descriptor["fingerprint"],
+            descriptor["nickname"],
+            descriptor["ipv4_address"],
+            descriptor["or_port"],
+            descriptor["socks_port"],
+            descriptor["dir_port"],
+            descriptor["platform"],
+            descriptor["protocols"],
+            descriptor["published"],
+            descriptor["uptime"],
+            descriptor["bandwidth_avg"],
+            descriptor["bandwidth_burst"],
+            descriptor["bandwidth_observed"],
+            descriptor["extra_info_digest_sha1"],
+            descriptor["extra_info_digest_sha256"],
+            descriptor["source_descriptor_file"],
+        ),
+    )
 
     descriptor_id = cursor.lastrowid
     fingerprint = descriptor["fingerprint"]
 
-    cursor.executemany("""
+    cursor.executemany(
+        """
         INSERT INTO descriptor_exit_policy_rules (
             descriptor_id,
             fingerprint,
@@ -592,19 +498,22 @@ def insert_descriptor(conn, descriptor):
             port_spec
         )
         VALUES (?, ?, ?, ?, ?, ?)
-    """, [
-        (
-            descriptor_id,
-            fingerprint,
-            rule["rule_order"],
-            rule["action"],
-            rule["address_spec"],
-            rule["port_spec"],
-        )
-        for rule in descriptor["exit_policy_rules"]
-    ])
+    """,
+        [
+            (
+                descriptor_id,
+                fingerprint,
+                rule["rule_order"],
+                rule["action"],
+                rule["address_spec"],
+                rule["port_spec"],
+            )
+            for rule in descriptor["exit_policy_rules"]
+        ],
+    )
 
-    cursor.executemany("""
+    cursor.executemany(
+        """
         INSERT INTO descriptor_ipv6_policy_rules (
             descriptor_id,
             fingerprint,
@@ -614,17 +523,19 @@ def insert_descriptor(conn, descriptor):
             port_end
         )
         VALUES (?, ?, ?, ?, ?, ?)
-    """, [
-        (
-            descriptor_id,
-            fingerprint,
-            rule["rule_order"],
-            rule["action"],
-            rule["port_start"],
-            rule["port_end"],
-        )
-        for rule in descriptor["ipv6_policy_rules"]
-    ])
+    """,
+        [
+            (
+                descriptor_id,
+                fingerprint,
+                rule["rule_order"],
+                rule["action"],
+                rule["port_start"],
+                rule["port_end"],
+            )
+            for rule in descriptor["ipv6_policy_rules"]
+        ],
+    )
 
     return True
 
@@ -632,15 +543,11 @@ def insert_descriptor(conn, descriptor):
 def iter_descriptor_files(source_dirs):
     for source_dir in source_dirs:
         if not source_dir.exists():
-            print(
-                f"Source folder does not exist: {source_dir}"
-            )
+            print(f"Source folder does not exist: {source_dir}")
             continue
 
         if not source_dir.is_dir():
-            print(
-                f"Source path is not a directory: {source_dir}"
-            )
+            print(f"Source path is not a directory: {source_dir}")
             continue
 
         for path in source_dir.rglob("*"):
@@ -659,42 +566,28 @@ def main():
     parser.add_argument(
         "--db",
         default="tor.sqlite",
-        help=(
-            "SQLite database path. "
-            "Default: tor.sqlite"
-        )
+        help=("SQLite database path. " "Default: tor.sqlite"),
     )
 
     parser.add_argument(
         "--commit-every",
         type=int,
         default=1000,
-        help=(
-            "Commit after this many imported descriptors. "
-            "Default: 1000"
-        )
+        help=("Commit after this many imported descriptors. " "Default: 1000"),
     )
 
     parser.add_argument(
         "source_dirs",
         nargs="+",
-        help=(
-            "One or more server-descriptor folders "
-            "to import."
-        )
+        help=("One or more server-descriptor folders " "to import."),
     )
 
     args = parser.parse_args()
 
     if args.commit_every <= 0:
-        parser.error(
-            "--commit-every must be greater than zero"
-        )
+        parser.error("--commit-every must be greater than zero")
 
-    source_dirs = [
-        Path(source_dir).resolve()
-        for source_dir in args.source_dirs
-    ]
+    source_dirs = [Path(source_dir).resolve() for source_dir in args.source_dirs]
 
     database_path = Path(args.db).resolve()
 
@@ -713,18 +606,12 @@ def main():
                 descriptor = parse_server_descriptor(path)
 
                 if descriptor["fingerprint"] is None:
-                    print(
-                        "Skipping, no fingerprint found: "
-                        f"{path}"
-                    )
+                    print("Skipping, no fingerprint found: " f"{path}")
 
                     skipped += 1
                     continue
 
-                inserted = insert_descriptor(
-                    conn,
-                    descriptor
-                )
+                inserted = insert_descriptor(conn, descriptor)
 
                 if inserted:
                     imported += 1
@@ -733,29 +620,18 @@ def main():
                 else:
                     skipped += 1
 
-                if (
-                    imported_since_commit
-                    >= args.commit_every
-                ):
+                if imported_since_commit >= args.commit_every:
                     conn.commit()
                     imported_since_commit = 0
 
-                    print(
-                        f"Committed {imported} descriptors"
-                    )
+                    print(f"Committed {imported} descriptors")
 
-            except (
-                OSError,
-                ValueError,
-                sqlite3.DatabaseError
-            ) as error:
+            except (OSError, ValueError, sqlite3.DatabaseError) as error:
                 # Undo any partial inserts for the current
                 # uncommitted batch.
                 conn.rollback()
 
-                print(
-                    f"Failed to import {path}: {error}"
-                )
+                print(f"Failed to import {path}: {error}")
 
                 failed += 1
                 imported_since_commit = 0
@@ -763,10 +639,7 @@ def main():
         conn.commit()
 
     except KeyboardInterrupt:
-        print(
-            "\nImport interrupted. "
-            "Committing completed descriptors."
-        )
+        print("\nImport interrupted. " "Committing completed descriptors.")
 
         conn.commit()
 

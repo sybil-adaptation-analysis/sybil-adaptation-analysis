@@ -2,7 +2,6 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import NearestNeighbors
 
-
 K = 10
 
 
@@ -52,13 +51,9 @@ def match_propensity(Xs, labels, strata, k=K, threshold=0.2, replacement=True):
             # each rejected case chooses from the full benign pool.
             kk = min(k, len(c0))
 
-            nn = NearestNeighbors(
-                n_neighbors=kk
-            ).fit(c0.values.reshape(-1, 1))
+            nn = NearestNeighbors(n_neighbors=kk).fit(c0.values.reshape(-1, 1))
 
-            dist, nbr = nn.kneighbors(
-                c1.values.reshape(-1, 1)
-            )
+            dist, nbr = nn.kneighbors(c1.values.reshape(-1, 1))
 
             for qi, (ds, ns) in enumerate(zip(dist, nbr)):
                 for distance, neighbour in zip(ds, ns):
@@ -87,15 +82,9 @@ def match_propensity(Xs, labels, strata, k=K, threshold=0.2, replacement=True):
                 distance = (avail - case_ps).abs()
 
                 if threshold:
-                    distance = distance[
-                        distance <= threshold
-                    ]
+                    distance = distance[distance <= threshold]
 
-                chosen = (
-                    distance
-                    .sort_values()
-                    .head(k)
-                )
+                chosen = distance.sort_values().head(k)
 
                 for ctrl_idx, dist in chosen.items():
                     out.append(

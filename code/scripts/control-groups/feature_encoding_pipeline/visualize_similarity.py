@@ -66,7 +66,7 @@ def plot_matched_projection(
     else:
         features = pd.DataFrame(Xs)
 
-    #pairs = list(matches)
+    # pairs = list(matches)
     if not isinstance(matches, pd.DataFrame):
         raise TypeError("matches must be a pandas DataFrame")
 
@@ -75,14 +75,10 @@ def plot_matched_projection(
     missing_columns = required_columns - set(matches.columns)
 
     if missing_columns:
-        raise KeyError(
-            f"Missing match columns: {sorted(missing_columns)}"
-        )
+        raise KeyError(f"Missing match columns: {sorted(missing_columns)}")
 
     pairs = list(
-        matches[
-            ["case_idx", "control_idx"]
-        ].itertuples(
+        matches[["case_idx", "control_idx"]].itertuples(
             index=False,
             name=None,
         )
@@ -100,17 +96,10 @@ def plot_matched_projection(
         )
     )
 
-    missing = [
-        index
-        for index in matched_indices
-        if index not in features.index
-    ]
+    missing = [index for index in matched_indices if index not in features.index]
 
     if missing:
-        raise KeyError(
-            "Some matched indices are absent from Xs: "
-            f"{missing[:10]}"
-        )
+        raise KeyError("Some matched indices are absent from Xs: " f"{missing[:10]}")
 
     X_matched = features.loc[matched_indices]
 
@@ -120,19 +109,13 @@ def plot_matched_projection(
         model = PCA(n_components=2)
         coordinates = model.fit_transform(X_matched)
 
-        x_label = (
-            f"PC1 ({model.explained_variance_ratio_[0]:.1%})"
-        )
-        y_label = (
-            f"PC2 ({model.explained_variance_ratio_[1]:.1%})"
-        )
+        x_label = f"PC1 ({model.explained_variance_ratio_[0]:.1%})"
+        y_label = f"PC2 ({model.explained_variance_ratio_[1]:.1%})"
         title = "PCA: rejected fingerprints and matched controls"
 
     elif method == "tsne":
         if len(X_matched) < 3:
-            raise ValueError(
-                "t-SNE requires at least three matched observations."
-            )
+            raise ValueError("t-SNE requires at least three matched observations.")
 
         actual_perplexity = min(
             perplexity,
@@ -154,9 +137,7 @@ def plot_matched_projection(
         title = "t-SNE: rejected fingerprints and matched controls"
 
     else:
-        raise ValueError(
-            "method must be either 'pca' or 'tsne'"
-        )
+        raise ValueError("method must be either 'pca' or 'tsne'")
 
     projection = pd.DataFrame(
         coordinates,
@@ -164,15 +145,9 @@ def plot_matched_projection(
         columns=["dimension_1", "dimension_2"],
     )
 
-    rejected_indices = {
-        rejected_index
-        for rejected_index, _ in pairs
-    }
+    rejected_indices = {rejected_index for rejected_index, _ in pairs}
 
-    control_indices = {
-        control_index
-        for _, control_index in pairs
-    }
+    control_indices = {control_index for _, control_index in pairs}
 
     projection["group"] = "control"
     projection.loc[
@@ -182,19 +157,14 @@ def plot_matched_projection(
 
     if fingerprint_map is not None:
         projection["fingerprint"] = [
-            fingerprint_map.get(index, str(index))
-            for index in projection.index
+            fingerprint_map.get(index, str(index)) for index in projection.index
         ]
 
     fig, ax = plt.subplots(figsize=(10, 8))
 
-    rejected = projection[
-        projection["group"] == "rejected"
-    ]
+    rejected = projection[projection["group"] == "rejected"]
 
-    controls = projection[
-        projection["group"] == "control"
-    ]
+    controls = projection[projection["group"] == "control"]
 
     ax.scatter(
         controls["dimension_1"],

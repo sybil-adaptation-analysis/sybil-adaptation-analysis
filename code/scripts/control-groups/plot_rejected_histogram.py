@@ -3,7 +3,6 @@ import sqlite3
 import matplotlib.pyplot as plt
 import pandas as pd
 
-
 DB_PATH = "corrected_joined.sqlite"
 TABLE = "joined_dataset"
 
@@ -31,19 +30,11 @@ def load_rejected_lifetimes(db_path):
 
 def calculate_lifetimes(df):
     # published is stored as UNIX timestamp in seconds
-    df["lifetime_seconds"] = (
-        df["last_published"]
-        - df["first_published"]
-    )
+    df["lifetime_seconds"] = df["last_published"] - df["first_published"]
 
-    df["lifetime_days"] = (
-        df["lifetime_seconds"]
-        / (60 * 60 * 24)
-    )
-    
-    df["lifetime_months"] = (
-        df["lifetime_days"] / 30.44
-    )
+    df["lifetime_days"] = df["lifetime_seconds"] / (60 * 60 * 24)
+
+    df["lifetime_months"] = df["lifetime_days"] / 30.44
 
     return df
 
@@ -51,7 +42,7 @@ def calculate_lifetimes(df):
 def plot_histogram(df, unit="days"):
     plt.figure(figsize=(10, 6))
 
-    if unit == "days": 
+    if unit == "days":
         plt.hist(
             df["lifetime_days"],
             bins=50,
@@ -60,9 +51,7 @@ def plot_histogram(df, unit="days"):
 
         plt.xlabel("Observed lifetime before removal (days)")
         plt.ylabel("Number of rejected relays")
-        plt.title(
-            "Observed lifetime of rejected Tor relays"
-        )
+        plt.title("Observed lifetime of rejected Tor relays")
 
         plt.tight_layout()
         plt.show()
@@ -76,27 +65,18 @@ def plot_histogram(df, unit="days"):
 
         plt.xlabel("Observed lifetime before removal (months)")
         plt.ylabel("Number of rejected relays")
-        plt.title(
-            "Observed lifetime of rejected Tor relays"
-        )
+        plt.title("Observed lifetime of rejected Tor relays")
 
         plt.tight_layout()
         plt.show()
-        
 
 
 def print_statistics(df):
     print(f"Rejected fingerprints: {len(df)}")
 
-    print(
-        "\nLifetime statistics in days:"
-    )
+    print("\nLifetime statistics in days:")
 
-    print(
-        df["lifetime_days"]
-        .describe()
-        .round(2)
-    )
+    print(df["lifetime_days"].describe().round(2))
 
 
 def main():

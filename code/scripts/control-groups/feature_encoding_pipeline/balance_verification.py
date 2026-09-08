@@ -3,8 +3,8 @@ import pandas as pd
 
 from propensity_matching import match_propensity
 
-
 DEFAULT_CAL = 0.2
+
 
 def smd(a, b):
     d = np.sqrt((a.var(ddof=1) + b.var(ddof=1)) / 2)

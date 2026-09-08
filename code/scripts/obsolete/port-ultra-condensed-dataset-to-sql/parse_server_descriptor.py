@@ -1,8 +1,10 @@
 from pathlib import Path
 from datetime import datetime, timezone
 
+
 def sanitize_fingerprint(value):
     return value.replace(" ", "").upper()
+
 
 def parse_or_address(s: str) -> tuple[str, int]:
     if s.startswith("["):
@@ -13,6 +15,7 @@ def parse_or_address(s: str) -> tuple[str, int]:
         address, port = s.rsplit(":", 1)
 
     return address, int(port)
+
 
 def parse_port_ranges(port_spec):
     """
@@ -51,26 +54,18 @@ def parse_port_ranges(port_spec):
             end = start
 
         if not 1 <= start <= 65535:
-            raise ValueError(
-                f"Invalid starting port: {start}"
-            )
+            raise ValueError(f"Invalid starting port: {start}")
 
         if not 1 <= end <= 65535:
-            raise ValueError(
-                f"Invalid ending port: {end}"
-            )
+            raise ValueError(f"Invalid ending port: {end}")
 
         if start > end:
-            raise ValueError(
-                f"Invalid port range: {start}-{end}"
-            )
+            raise ValueError(f"Invalid port range: {start}-{end}")
 
         ranges.append((start, end))
 
     if not ranges:
-        raise ValueError(
-            f"No valid ports found in: {port_spec}"
-        )
+        raise ValueError(f"No valid ports found in: {port_spec}")
 
     return ranges
 
@@ -90,9 +85,7 @@ def parse_exit_policy_line(line):
     parts = line.split(maxsplit=1)
 
     if len(parts) != 2:
-        raise ValueError(
-            f"Invalid exit-policy rule: {line}"
-        )
+        raise ValueError(f"Invalid exit-policy rule: {line}")
 
     action_text, target = parts
 
@@ -101,14 +94,10 @@ def parse_exit_policy_line(line):
     elif action_text == "reject":
         action = 0
     else:
-        raise ValueError(
-            f"Unknown exit-policy action: {action_text}"
-        )
+        raise ValueError(f"Unknown exit-policy action: {action_text}")
 
     if ":" not in target:
-        raise ValueError(
-            f"Missing ':' in exit-policy rule: {line}"
-        )
+        raise ValueError(f"Missing ':' in exit-policy rule: {line}")
 
     address_spec, port_spec = target.rsplit(":", 1)
 
@@ -116,26 +105,23 @@ def parse_exit_policy_line(line):
     port_spec = port_spec.strip()
 
     if not address_spec:
-        raise ValueError(
-            f"Missing address specification: {line}"
-        )
+        raise ValueError(f"Missing address specification: {line}")
 
     if not port_spec:
-        raise ValueError(
-            f"Missing port specification: {line}"
-        )
+        raise ValueError(f"Missing port specification: {line}")
     rules = []
 
     for port_start, port_end in parse_port_ranges(port_spec):
-        rules.append({
-            "action": action,
-            "address_spec": address_spec,
-            "port_spec_start": port_start,
-            "port_spec_end": port_end,
-        })
+        rules.append(
+            {
+                "action": action,
+                "address_spec": address_spec,
+                "port_spec_start": port_start,
+                "port_spec_end": port_end,
+            }
+        )
 
     return rules
-
 
 
 def parse_ipv6_policy_line(line):
@@ -149,16 +135,12 @@ def parse_ipv6_policy_line(line):
         ipv6-policy reject *
     """
 
-    value = line.removeprefix(
-        "ipv6-policy "
-    ).strip()
+    value = line.removeprefix("ipv6-policy ").strip()
 
     parts = value.split(maxsplit=1)
 
     if len(parts) != 2:
-        raise ValueError(
-            f"Invalid IPv6 policy: {line}"
-        )
+        raise ValueError(f"Invalid IPv6 policy: {line}")
 
     action_text, port_spec = parts
 
@@ -167,18 +149,18 @@ def parse_ipv6_policy_line(line):
     elif action_text == "reject":
         action = 0
     else:
-        raise ValueError(
-            f"Unknown IPv6 policy action: {action_text}"
-        )
+        raise ValueError(f"Unknown IPv6 policy action: {action_text}")
 
     rules = []
 
     for port_start, port_end in parse_port_ranges(port_spec):
-        rules.append({
-            "action": action,
-            "port_start": port_start,
-            "port_end": port_end,
-        })
+        rules.append(
+            {
+                "action": action,
+                "port_start": port_start,
+                "port_end": port_end,
+            }
+        )
 
     return rules
 
@@ -186,41 +168,30 @@ def parse_ipv6_policy_line(line):
 def parse_server_descriptor(path):
     descriptor = {
         "fingerprint": None,
-
         "ipv4_address": None,
         "or_port": None,
         "socks_port": None,
         "dir_port": None,
-
         "platform": None,
         "protocols": None,
         "published": 0,
         "uptime": 0,
-
         "bandwidth_avg": 0,
         "bandwidth_burst": 0,
         "bandwidth_observed": 0,
-
         "or_address": None,
         "or_address_port": 0,
-
         "allow_single_hop_exits": 0,
         "hidden_service_dir": 0,
         "hibernating": 0,
         "caches_extra_info": 0,
         "tunnelled_dir_server": 0,
-
         "exit_policy_rules": [],
         "ipv6_policy_rules": [],
-
         "source_descriptor_file": str(path),
     }
 
-    with path.open(
-        "r",
-        encoding="utf-8",
-        errors="replace"
-    ) as file:
+    with path.open("r", encoding="utf-8", errors="replace") as file:
         in_ignored_block = False
 
         for line_number, raw_line in enumerate(file, start=1):
@@ -252,29 +223,24 @@ def parse_server_descriptor(path):
                     descriptor["dir_port"] = int(parts[5])
 
                 elif keyword == "platform":
-                    descriptor["platform"] = line.removeprefix(
-                        "platform "
-                    )
+                    descriptor["platform"] = line.removeprefix("platform ")
 
                 elif keyword in ["proto", "protocols"]:
-                    descriptor["protocols"] = line.removeprefix(
-                        "proto "
-                    )
+                    descriptor["protocols"] = line.removeprefix("proto ")
 
                 elif keyword == "published" and len(parts) >= 3:
                     dt = datetime.strptime(
                         f"{parts[1]} {parts[2]}",
                         "%Y-%m-%d %H:%M:%S",
-                    ).replace(tzinfo=timezone.utc) # Fixes time to UTC
+                    ).replace(
+                        tzinfo=timezone.utc
+                    )  # Fixes time to UTC
 
                     descriptor["published"] = int(dt.timestamp())
 
-
                 elif keyword == "fingerprint":
-                    descriptor["fingerprint"] = (
-                        sanitize_fingerprint(
-                            line.removeprefix("fingerprint ")
-                        )
+                    descriptor["fingerprint"] = sanitize_fingerprint(
+                        line.removeprefix("fingerprint ")
                     )
 
                 elif keyword == "uptime" and len(parts) >= 2:
@@ -303,7 +269,7 @@ def parse_server_descriptor(path):
                         descriptor["hibernating"] = 1
                     else:
                         descriptor["hibernating"] = int(parts[1])
-                
+
                 elif keyword == "caches-extra-info":
                     descriptor["caches_extra_info"] = 1
 
@@ -315,22 +281,16 @@ def parse_server_descriptor(path):
                     parsed_rules = parse_exit_policy_line(line)
 
                     for rule in parsed_rules:
-                        rule["rule_order"] = (
-                            len(descriptor["exit_policy_rules"]) + 1
-                        )
+                        rule["rule_order"] = len(descriptor["exit_policy_rules"]) + 1
 
                         descriptor["exit_policy_rules"].append(rule)
 
                 elif keyword == "ipv6-policy":
                     rules = parse_ipv6_policy_line(line)
 
-                    descriptor["ipv6_policy_rules"].extend(
-                        rules
-                    )
+                    descriptor["ipv6_policy_rules"].extend(rules)
 
             except ValueError as error:
-                raise ValueError(
-                    f"{path}, line {line_number}: {error}"
-                ) from error
+                raise ValueError(f"{path}, line {line_number}: {error}") from error
 
     return descriptor

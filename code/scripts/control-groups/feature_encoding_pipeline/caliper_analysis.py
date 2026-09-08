@@ -3,7 +3,6 @@ import pandas as pd
 
 from propensity_matching import match_propensity
 
-
 DEFAULT_CALIPERS = [
     None,
     0.05,
@@ -14,10 +13,7 @@ DEFAULT_CALIPERS = [
 
 
 def smd(a, b):
-    d = np.sqrt(
-        (a.var(ddof=1) + b.var(ddof=1))
-        / 2
-    )
+    d = np.sqrt((a.var(ddof=1) + b.var(ddof=1)) / 2)
 
     return 0.0 if d == 0 else (a.mean() - b.mean()) / d
 

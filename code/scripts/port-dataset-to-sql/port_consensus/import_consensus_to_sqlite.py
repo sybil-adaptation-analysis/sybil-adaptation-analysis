@@ -7,30 +7,36 @@ from create_consensus_db import init_db
 from parse_consensus import parse_consensus
 
 
-
 def insert_consensus(conn: sqlite3.Connection, path: Path, parsed: dict) -> None:
     cur = conn.cursor()
 
-    cur.execute("""
+    cur.execute(
+        """
         INSERT OR IGNORE INTO consensus_files (
             valid_after,
             source_consensus_file
         )
         VALUES (?, ?)
-    """, (
-        parsed["valid_after"],
-        str(path),
-    ))
+    """,
+        (
+            parsed["valid_after"],
+            str(path),
+        ),
+    )
 
-    cur.execute("""
+    cur.execute(
+        """
         SELECT id
         FROM consensus_files
         WHERE source_consensus_file = ?
-    """, (str(path),))
+    """,
+        (str(path),),
+    )
 
     consensus_file_id = cur.fetchone()[0]
 
-    cur.executemany("""
+    cur.executemany(
+        """
         INSERT INTO dir_sources (
             consensus_file_id,
             authority_nickname,
@@ -41,20 +47,23 @@ def insert_consensus(conn: sqlite3.Connection, path: Path, parsed: dict) -> None
             or_port
         )
         VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, [
-        (
-            consensus_file_id,
-            d["authority_nickname"],
-            d["authority_identity_fingerprint"],
-            d["hostname"],
-            d["ipv4_address"],
-            d["dir_port"],
-            d["or_port"],
-        )
-        for d in parsed["dir_sources"]
-    ])
+    """,
+        [
+            (
+                consensus_file_id,
+                d["authority_nickname"],
+                d["authority_identity_fingerprint"],
+                d["hostname"],
+                d["ipv4_address"],
+                d["dir_port"],
+                d["or_port"],
+            )
+            for d in parsed["dir_sources"]
+        ],
+    )
 
-    cur.executemany("""
+    cur.executemany(
+        """
         INSERT INTO consensus_relays (
             consensus_file_id,
 
@@ -79,32 +88,31 @@ def insert_consensus(conn: sqlite3.Connection, path: Path, parsed: dict) -> None
             microdescriptor_digest
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, [
-        (
-            consensus_file_id,
-
-            r["nickname"],
-            r["fingerprint"],
-            r["identity_b64"],
-            r["digest_b64"],
-
-            r["published"],
-            r["ip_address"],
-            r["or_port"],
-            r["dir_port"],
-
-            "\n".join(r["or_addresses"]),
-            " ".join(r["flags"]),
-            r["tor_version"],
-            r["protocol_versions"],
-            r["bandwidth"],
-            r["unmeasured"],
-            r["exit_policy_summary"],
-            r["ed25519_id"],
-            r["microdescriptor_digest"],
-        )
-        for r in parsed["relays"]
-    ])
+    """,
+        [
+            (
+                consensus_file_id,
+                r["nickname"],
+                r["fingerprint"],
+                r["identity_b64"],
+                r["digest_b64"],
+                r["published"],
+                r["ip_address"],
+                r["or_port"],
+                r["dir_port"],
+                "\n".join(r["or_addresses"]),
+                " ".join(r["flags"]),
+                r["tor_version"],
+                r["protocol_versions"],
+                r["bandwidth"],
+                r["unmeasured"],
+                r["exit_policy_summary"],
+                r["ed25519_id"],
+                r["microdescriptor_digest"],
+            )
+            for r in parsed["relays"]
+        ],
+    )
 
 
 def iter_consensus_files(source_dirs: list[Path]):
@@ -120,15 +128,11 @@ def main():
     )
 
     parser.add_argument(
-        "--db",
-        default="tor_network.sqlite",
-        help="SQLite database path."
+        "--db", default="tor_network.sqlite", help="SQLite database path."
     )
 
     parser.add_argument(
-        "source_dirs",
-        nargs="+",
-        help="Consensus source folders to include."
+        "source_dirs", nargs="+", help="Consensus source folders to include."
     )
 
     args = parser.parse_args()

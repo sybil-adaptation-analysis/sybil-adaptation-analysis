@@ -42,93 +42,64 @@ def main():
 
     args = parser.parse_args()
 
-
     output = Path(args.output)
 
     if output.exists():
 
-        raise FileExistsError(
-            f"{output} already exists"
-        )
+        raise FileExistsError(f"{output} already exists")
 
-
-    conn = sqlite3.connect(
-        output
-    )
+    conn = sqlite3.connect(output)
 
     try:
 
         create_tables(conn)
 
-        print(
-            "\nImporting server descriptors..."
-        )
+        print("\nImporting server descriptors...")
 
         import_descriptors(
             conn,
             args.descriptors,
         )
 
-
-        print(
-            "\nImporting consensuses..."
-        )
+        print("\nImporting consensuses...")
 
         import_consensuses(
             conn,
             args.consensuses,
         )
 
-
-        print(
-            "\nImporting rejected fingerprints..."
-        )
+        print("\nImporting rejected fingerprints...")
 
         import_rejected(
             conn,
             args.rejected,
         )
 
-
-        print(
-            "\nCreating indexes..."
-        )
+        print("\nCreating indexes...")
 
         create_indexes(conn)
 
-
-        print(
-            "\nCondensing dataset..."
-        )
+        print("\nCondensing dataset...")
 
         condense_database(conn)
 
-
         print("\nDone.")
 
-        count = conn.execute(
-            """
+        count = conn.execute("""
             SELECT COUNT(*)
             FROM server_descriptors
-            """
-        ).fetchone()[0]
+            """).fetchone()[0]
 
-        fps = conn.execute(
-            """
+        fps = conn.execute("""
             SELECT COUNT(
                 DISTINCT fingerprint
             )
             FROM server_descriptors
-            """
-        ).fetchone()[0]
+            """).fetchone()[0]
 
-        print(
-            f"Descriptors: {count:,}"
-        )
+        print(f"Descriptors: {count:,}")
 
-        print(
-            f"Fingerprints: {fps:,}"
-        )
+        print(f"Fingerprints: {fps:,}")
 
     finally:
         conn.close()

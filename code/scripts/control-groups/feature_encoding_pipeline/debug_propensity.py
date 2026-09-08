@@ -35,9 +35,7 @@ def debug_propensity_model(
         aligned_labels = labels.reindex(Xs.index)
 
         if aligned_labels.isna().any():
-            raise ValueError(
-                "Some Xs rows do not have a corresponding label."
-            )
+            raise ValueError("Some Xs rows do not have a corresponding label.")
     else:
         aligned_labels = pd.Series(
             labels,
@@ -54,16 +52,13 @@ def debug_propensity_model(
         aligned_labels.values,
     )
 
-    importance = (
-        pd.Series(
-            lr.coef_[0],
-            index=feat_cols,
-            name="coefficient",
-        )
-        .sort_values(
-            key=abs,
-            ascending=False,
-        )
+    importance = pd.Series(
+        lr.coef_[0],
+        index=feat_cols,
+        name="coefficient",
+    ).sort_values(
+        key=abs,
+        ascending=False,
     )
 
     print("\nLargest logistic-regression coefficients:")
@@ -80,12 +75,7 @@ def debug_propensity_model(
         values = raw_features[feat_cols].copy()
         values["label"] = aligned_labels
 
-        group_means = (
-            values
-            .groupby("label")[feat_cols]
-            .mean()
-            .T
-        )
+        group_means = values.groupby("label")[feat_cols].mean().T
 
         if 0 not in group_means.columns:
             raise ValueError("No benign observations found.")
@@ -94,10 +84,7 @@ def debug_propensity_model(
             raise ValueError("No rejected observations found.")
 
         group_means = group_means.assign(
-            gap=(
-                group_means[1]
-                - group_means[0]
-            ).abs()
+            gap=(group_means[1] - group_means[0]).abs()
         ).sort_values(
             "gap",
             ascending=False,

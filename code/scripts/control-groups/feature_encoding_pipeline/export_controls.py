@@ -10,13 +10,9 @@ def export_control_groups(
     """
     out = matches_final.copy()
 
-    out["case_fingerprint"] = (
-        out["case_idx"].map(fp_map)
-    )
+    out["case_fingerprint"] = out["case_idx"].map(fp_map)
 
-    out["control_fingerprint"] = (
-        out["control_idx"].map(fp_map)
-    )
+    out["control_fingerprint"] = out["control_idx"].map(fp_map)
 
     out = (
         out[
@@ -44,10 +40,7 @@ def export_control_groups(
         index=False,
     )
 
-    print(
-        f"exported {len(out)} case-control pairs "
-        f"-> {output_path}"
-    )
+    print(f"exported {len(out)} case-control pairs " f"-> {output_path}")
 
     print(out.head(12))
 

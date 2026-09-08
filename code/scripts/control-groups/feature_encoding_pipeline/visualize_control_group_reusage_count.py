@@ -7,18 +7,13 @@ def plot_control_reuse(matches):
         return
 
     if "control_idx" not in matches.columns:
-        raise KeyError(
-            "matches must contain a 'control_idx' column"
-        )
+        raise KeyError("matches must contain a 'control_idx' column")
 
     # Number of times each control relay was selected.
     counts = matches["control_idx"].value_counts()
 
     # Effective control sample size after accounting for reuse.
-    n_eff = (
-        counts.sum() ** 2
-        / (counts ** 2).sum()
-    )
+    n_eff = counts.sum() ** 2 / (counts**2).sum()
 
     fig, ax = plt.subplots(figsize=(6, 4))
 

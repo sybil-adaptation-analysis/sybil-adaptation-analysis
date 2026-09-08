@@ -3,7 +3,6 @@ import sqlite3
 import sys
 from pathlib import Path
 
-
 REQUIRED_COLUMNS = {"id", "fingerprint", "published"}
 
 
@@ -14,11 +13,7 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="",
     )
-    parser.add_argument(
-        "--vacuum",
-        action="store_true",
-        help=""
-    )
+    parser.add_argument("--vacuum", action="store_true", help="")
     return parser.parse_args()
 
 
@@ -27,20 +22,15 @@ def quote_identifier(name: str) -> str:
 
 
 def verify_schema(conn: sqlite3.Connection) -> None:
-    table = conn.execute(
-        """
+    table = conn.execute("""
         SELECT 1
         FROM sqlite_master
         WHERE type = 'table' AND name = 'server_descriptors'
-        """
-    ).fetchone()
+        """).fetchone()
     if table is None:
         raise RuntimeError("Table server_descriptors does not exist")
 
-    columns = {
-        row[1]
-        for row in conn.execute("PRAGMA table_info(server_descriptors)")
-    }
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(server_descriptors)")}
     missing = REQUIRED_COLUMNS - columns
     if missing:
         raise RuntimeError(
@@ -51,17 +41,14 @@ def verify_schema(conn: sqlite3.Connection) -> None:
 
 def create_deletion_list(conn: sqlite3.Connection) -> None:
     conn.execute("DROP TABLE IF EXISTS temp.descriptors_to_delete")
-    conn.execute(
-        """
+    conn.execute("""
         CREATE TEMP TABLE descriptors_to_delete (
             id INTEGER PRIMARY KEY
         )
-        """
-    )
+        """)
 
     # strftime(..., 'unixepoch') interprets `published` in UTC.
-    conn.execute(
-        """
+    conn.execute("""
         INSERT INTO descriptors_to_delete (id)
         SELECT id
         FROM (
@@ -79,8 +66,7 @@ def create_deletion_list(conn: sqlite3.Connection) -> None:
               AND published IS NOT NULL
         )
         WHERE position_in_month > 1
-        """
-    )
+        """)
 
 
 def delete_child_rows_if_needed(conn: sqlite3.Connection) -> None:
@@ -97,14 +83,12 @@ def delete_child_rows_if_needed(conn: sqlite3.Connection) -> None:
             (table,),
         ).fetchone()
         if exists is not None:
-            conn.execute(
-                f"""
+            conn.execute(f"""
                 DELETE FROM {quote_identifier(table)}
                 WHERE descriptor_id IN (
                     SELECT id FROM descriptors_to_delete
                 )
-                """
-            )
+                """)
 
 
 def main() -> int:
@@ -140,12 +124,10 @@ def main() -> int:
             return 0
 
         delete_child_rows_if_needed(conn)
-        conn.execute(
-            """
+        conn.execute("""
             DELETE FROM server_descriptors
             WHERE id IN (SELECT id FROM descriptors_to_delete)
-            """
-        )
+            """)
         conn.commit()
 
         total_after = conn.execute(

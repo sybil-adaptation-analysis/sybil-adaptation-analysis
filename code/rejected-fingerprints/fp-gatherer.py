@@ -45,27 +45,25 @@ for md_file in sorted(Path(".").glob("*.md")):
 
             # get fingerprint
             if fingerprint_re.fullmatch(line):
-                results.append({
-                    "fingerprint": line.upper(),
-                    "year": current_year,
-                    "month": current_month,
-                    "month_name": current_month_name,
-                    "source_file": md_file.name
-                })
+                results.append(
+                    {
+                        "fingerprint": line.upper(),
+                        "year": current_year,
+                        "month": current_month,
+                        "month_name": current_month_name,
+                        "source_file": md_file.name,
+                    }
+                )
 
 # sort chronologically
-results.sort(key=lambda x: (
-    x["year"],
-    x["month"],
-    x["fingerprint"]
-))
+results.sort(key=lambda x: (x["year"], x["month"], x["fingerprint"]))
 
 output = {
     "metadata": {
         "total_fingerprints": len(results),
-        "source_files": sorted(p.name for p in Path(".").glob("*.md"))
+        "source_files": sorted(p.name for p in Path(".").glob("*.md")),
     },
-    "fingerprints": results
+    "fingerprints": results,
 }
 
 with open(OUTPUT_FILE, "w", encoding="utf-8") as f:

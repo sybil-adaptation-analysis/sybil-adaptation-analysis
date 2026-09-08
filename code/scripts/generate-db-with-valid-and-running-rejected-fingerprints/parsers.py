@@ -16,9 +16,7 @@ def parse_datetime(date_str, time_str):
 def b64_to_hex(value):
     value += "=" * (-len(value) % 4)
 
-    return base64.b64decode(
-        value
-    ).hex().upper()
+    return base64.b64decode(value).hex().upper()
 
 
 def descriptor_digest_from_path(path):
@@ -48,17 +46,13 @@ def parse_ports(port_spec):
 
             start, end = part.split("-", 1)
 
-            result.append(
-                (int(start), int(end))
-            )
+            result.append((int(start), int(end)))
 
         else:
 
             port = int(part)
 
-            result.append(
-                (port, port)
-            )
+            result.append((port, port))
 
     return result
 
@@ -70,10 +64,7 @@ def parse_exit_policy(line):
         1,
     )
 
-    action = (
-        1 if action_text == "accept"
-        else 0
-    )
+    action = 1 if action_text == "accept" else 0
 
     address, ports = rest.rsplit(
         ":",
@@ -89,18 +80,13 @@ def parse_exit_policy(line):
 
 def parse_ipv6_policy(line):
 
-    line = line.removeprefix(
-        "ipv6-policy "
-    )
+    line = line.removeprefix("ipv6-policy ")
 
     action_text, ports = line.split(
         None,
         1,
     )
 
-    action = (
-        1 if action_text == "accept"
-        else 0
-    )
+    action = 1 if action_text == "accept" else 0
 
     return action, parse_ports(ports)

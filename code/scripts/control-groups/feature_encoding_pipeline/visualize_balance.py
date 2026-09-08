@@ -4,9 +4,7 @@ import numpy as np
 
 def plot_love_plot(bal, cal):
     # plot absolute standardized mean differences before and after matching.
-    fig, ax = plt.subplots(
-        figsize=(7, 0.34 * len(bal) + 1)
-    )
+    fig, ax = plt.subplots(figsize=(7, 0.34 * len(bal) + 1))
 
     y = np.arange(len(bal))
 
@@ -52,12 +50,8 @@ def plot_love_plot(bal, cal):
         fontsize=8,
     )
 
-    ax.set_xlabel(
-        "|standardized mean difference|"
-    )
-    ax.set_title(
-        "Covariate balance (Love plot)"
-    )
+    ax.set_xlabel("|standardized mean difference|")
+    ax.set_title("Covariate balance (Love plot)")
 
     ax.legend()
     ax.invert_yaxis()

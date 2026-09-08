@@ -10,7 +10,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
-'''
+"""
 cid  name                    type     notnull  dflt_value  pk
 ---  ----------------------  -------  -------  ----------  --
 0    id                      INTEGER  0                    0
@@ -50,7 +50,7 @@ cid  name                    type     notnull  dflt_value  pk
 34   exit_policy_rules       TEXT     0                    0
 35   ipv6_policy_rules       TEXT     0                    0
 36   rejected                INTEGER  0                    0
-'''
+"""
 
 conn = sqlite3.connect("corrected_joined.sqlite")
 df = pd.read_sql("SELECT * FROM joined_dataset", conn)
@@ -61,11 +61,7 @@ fp_map = df["fingerprint"].copy()  # keep index -> fingerprint for final export
 
 
 # STEP 3: Drop identifier columns
-id_cols = [
-    "id",
-    "fingerprint",
-    "source_descriptor_file"
-]
+id_cols = ["id", "fingerprint", "source_descriptor_file"]
 
 # TODO: integrate them to `f`
 todos = ["ipv4_address", "protocols", "exit_policy_rules", "ipv6_policy_rules"]
@@ -77,7 +73,7 @@ df = df.drop(columns=[c for c in id_cols if c in df.columns])
 
 # STEP 4: Feature engineering
 # ---------------------------
-'''
+"""
 Care for cols: 
 - all booleans(reals in this case) from real to actual 0 and 1
 - ipv4_address            
@@ -86,10 +82,10 @@ Care for cols:
 
 WIP:
 - exit policies are 
-'''
+"""
 f = pd.DataFrame(index=df.index)
 
-#TODO: protocols, exit_policy_rules, ipv6_policy_rules, IPv4
+# TODO: protocols, exit_policy_rules, ipv6_policy_rules, IPv4
 
 # get year and month periods
 dt = pd.to_datetime(df["published"], unit="s", utc=True)
@@ -110,9 +106,7 @@ f["log_uptime"] = np.log1p(df["uptime"])
 # groups for minor and platform
 # df[platform] =>  Tor 0.3.3.0-alpha-dev on Linux
 
-pattern = re.compile(
-    r"^Tor\s+\d+\.(\d+)\.\d+\.\S+\s+on\s+(.+)$"
-)
+pattern = re.compile(r"^Tor\s+\d+\.(\d+)\.\d+\.\S+\s+on\s+(.+)$")
 
 
 pattern = r"^Tor\s+\d+\.(\d+)\.\d+\.\S+\s+on\s+(.+)$"
@@ -126,7 +120,7 @@ plateforms = ["Linux", "FreeBSD", "OpenBSD", "Windows"]
 for o in plateforms:
     f["os_" + o] = (os_ == o).astype(int)
 
-# flags 
+# flags
 flag_cols = [c for c in df.columns if c.startswith("flag_")]
 f[flag_cols] = df[flag_cols]
 
@@ -148,7 +142,7 @@ f[bool_cols] = (df[bool_cols] == 1).astype(int)
 f["has_ipv6"] = (df["or_address"].str.len() > 0).astype(int)
 
 
-f["label"] = df["rejected"].values # is this correct??
+f["label"] = df["rejected"].values  # is this correct??
 
 print(f"{f.shape[1]-3} candidate features built")
 print(f)
@@ -189,9 +183,9 @@ strata = f[["period_year", "period_month"]]
 Xs.describe().round(2).T[["mean", "std", "min", "max"]].head()
 
 
-
 # STEP 7. k-Nearest Neighbour
 K = 10
+
 
 def match_propensity(Xs, labels, strata, k=K, threshold=0.2, replacement=True):
     # Compute the probability that a node is rejected using a LogisticRegression, save it into ps (propensity score)
@@ -200,7 +194,11 @@ def match_propensity(Xs, labels, strata, k=K, threshold=0.2, replacement=True):
     print("Dataset shape", Xs.shape)
     print("Labels", labels.value_counts())
 
-    print("Prediction proba raw", lr.predict_proba(Xs.values).shape, lr.predict_proba(Xs.values))
+    print(
+        "Prediction proba raw",
+        lr.predict_proba(Xs.values).shape,
+        lr.predict_proba(Xs.values),
+    )
     print("Prediction proba for class 1", lr.predict_proba(Xs.values)[:, 1])
 
     ps = pd.Series(lr.predict_proba(Xs.values)[:, 1], index=Xs.index)
@@ -274,7 +272,7 @@ matches_p.head()
 # STEP 8. threshold trade-off
 rows = []
 for cal in [None, 0.05, 0.02, 0.01, 0.005]:
-    mm, _ = match_propensity(Xs, labels, strata, threshold=cal, replacement = False)
+    mm, _ = match_propensity(Xs, labels, strata, threshold=cal, replacement=False)
     if len(mm) == 0:
         rows.append((cal, 0, 0, np.nan))
         continue
@@ -297,8 +295,8 @@ for cal in [None, 0.05, 0.02, 0.01, 0.005]:
 pd.DataFrame(rows, columns=["caliper", "cases_matched", "avg_controls", "mean_|SMD|"])
 
 
-
 # STEP 9. Balance verification
+
 
 def smd(a, b):
     d = np.sqrt((a.var(ddof=1) + b.var(ddof=1)) / 2)
@@ -346,5 +344,3 @@ out = (
 out.to_csv("control_groups.csv", index=False)
 print(f"exported {len(out)} case-control pairs -> control_groups.csv")
 out.head(12)
-
-

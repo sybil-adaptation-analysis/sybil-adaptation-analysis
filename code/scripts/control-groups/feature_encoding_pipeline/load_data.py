@@ -1,7 +1,6 @@
 import sqlite3
 import pandas as pd
 
-
 DEFAULT_DB_PATH = "corrected_joined.sqlite"
 DEFAULT_TABLE = "joined_dataset"
 
@@ -18,7 +17,7 @@ def load_data(db_path=DEFAULT_DB_PATH, table=DEFAULT_TABLE):
 
 
 def drop_unused_columns(df):
-    # Step 3 
+    # Step 3
     id_cols = [
         "id",
         "fingerprint",
@@ -27,11 +26,12 @@ def drop_unused_columns(df):
 
     todos = [
         "ipv4_address",
-        #"flag_valid", 
-        #"flag_running",
-        #"protocols",
-        #"exit_policy_rules",
-        #"ipv6_policy_rules",
+        "log_bandwidth_observed",
+        # "flag_valid",
+        # "flag_running",
+        # "protocols",
+        # "exit_policy_rules",
+        # "ipv6_policy_rules",
     ]
 
     cols_to_drop = id_cols + todos

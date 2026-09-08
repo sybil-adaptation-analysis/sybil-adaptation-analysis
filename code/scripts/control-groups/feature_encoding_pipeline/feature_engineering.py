@@ -2,7 +2,6 @@ import numpy as np
 import pandas as pd
 import json
 
-
 PLATFORMS = ["Linux", "FreeBSD", "OpenBSD", "Windows"]
 
 PLATFORM_PATTERN = r"^Tor\s+\d+\.(\d+)\.\d+\.\S+\s+on\s+(.+)$"
@@ -18,24 +17,25 @@ BOOL_COLS = [
 BANDWIDTH_COLS = [
     "bandwidth_avg",
     "bandwidth_burst",
-    "bandwidth_observed",
+    # "bandwidth_observed",
 ]
 
 PROTOCOL_COLS = [
     "Link",
-    "LinkAuth",    
-    "Relay",   
+    "LinkAuth",
+    "Relay",
     "DirCache",
-    "HSDir",   
-    "HSIntro", 
-    "HSRend",  
-    "Desc",    
-    "Microdesc",   
-    "Cons",    
+    "HSDir",
+    "HSIntro",
+    "HSRend",
+    "Desc",
+    "Microdesc",
+    "Cons",
     "Padding",
     "FlowCtrl",
     "Conflux",
 ]
+
 
 def highest_protocol_version(version_spec):
     highest = 0
@@ -64,7 +64,7 @@ def add_protocol_features(df, f):
 
         # old protocol format
         if protocols[0] == "protocols":
-            #consistent across all old protocols
+            # consistent across all old protocols
             f.loc[idx, "proto_Link"] = 2
             f.loc[idx, "proto_Circuit"] = 1
             continue
@@ -96,16 +96,17 @@ def has_accept_rule(rules):
 
     return 0
 
+
 def build_features(df):
     # this reproduces STEP 4 of the original script.
     f = pd.DataFrame(index=df.index)
 
     # - protocols
-        # check highest accepted version per protocol
+    # check highest accepted version per protocol
     f = add_protocol_features(df, f)
 
     # - exit_policy_rules
-        # - has action = 1 (accepts)
+    # - has action = 1 (accepts)
     f["exit_policy_rule_has_accept"] = df["exit_policy_rules"].apply(has_accept_rule)
     # TODO: could derive:
     # - exit_policy_rule_has_accept
@@ -114,14 +115,13 @@ def build_features(df):
     # - exit_policy_reject_rule_count
     # - exit_policy_accepts_all_ports
 
-
     # - ipv6_policy_rules
-        # - does it have one (is it not 'NaN')
+    # - does it have one (is it not 'NaN')
     f["has_ipv6_policy_rule"] = (df["ipv6_policy_rules"] != "NaN").astype(int)
-    # TODO: 
+    # TODO:
     # - IPv4 address
-        # check country + ASN using `geolite`  or `pyasn`
-        # could lead to probs in the k-neighbouring
+    # check country + ASN using `geolite`  or `pyasn`
+    # could lead to probs in the k-neighbouring
 
     # Period from UNIX publication timestamp.
     dt = pd.to_datetime(df["published"], unit="s", utc=True)

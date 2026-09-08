@@ -11,7 +11,9 @@ def plot_match_distances(matches, threshold):
     # All rejected-control pairs
     axes[0].hist(matches["ps_distance"], bins=50, color="#2471a3")
 
-    axes[0].axvline(threshold, linestyle="--", color="red", label=f"threshold {threshold}")
+    axes[0].axvline(
+        threshold, linestyle="--", color="red", label=f"threshold {threshold}"
+    )
 
     axes[0].set_xlabel("propensity gap")
     axes[0].set_ylabel("pairs")
@@ -19,11 +21,16 @@ def plot_match_distances(matches, threshold):
     axes[0].legend()
 
     # Worst control match for each rejected relay
-    worst = (matches.groupby("case_idx")["ps_distance"].max())
+    worst = matches.groupby("case_idx")["ps_distance"].max()
 
-    axes[1].hist(worst, bins=50,color="#c0392b")
+    axes[1].hist(worst, bins=50, color="#c0392b")
 
-    axes[1].axvline(threshold, linestyle="--", color="black", label=f"threshold {threshold}",)
+    axes[1].axvline(
+        threshold,
+        linestyle="--",
+        color="black",
+        label=f"threshold {threshold}",
+    )
 
     axes[1].set_xlabel("worst control's gap")
     axes[1].set_ylabel("cases")

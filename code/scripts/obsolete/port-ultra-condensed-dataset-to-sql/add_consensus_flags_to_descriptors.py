@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
-
 FLAGS = (
     "Authority",
     "BadExit",
@@ -43,9 +42,7 @@ FLAG_COLUMNS = {
     "V2Dir": "flag_v2_dir",
 }
 
-CONSENSUS_FILENAME_RE = re.compile(
-    r"^(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})-consensus$"
-)
+CONSENSUS_FILENAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})-consensus$")
 
 
 @dataclass(frozen=True)
@@ -105,10 +102,7 @@ def discover_consensuses(root: Path) -> list[ConsensusInfo]:
     for item in consensuses:
         if deduplicated and item.timestamp == deduplicated[-1].timestamp:
             duplicate_count += 1
-            print(
-                "Warning: duplicate consensus timestamp; ignoring "
-                f"{item.path}"
-            )
+            print("Warning: duplicate consensus timestamp; ignoring " f"{item.path}")
             continue
         deduplicated.append(item)
 
@@ -125,9 +119,7 @@ def decode_identity(identity_b64: str) -> str:
     try:
         identity_bytes = base64.b64decode(padded, validate=True)
     except Exception as error:
-        raise ValueError(
-            f"Invalid relay identity Base64: {identity_b64}"
-        ) from error
+        raise ValueError(f"Invalid relay identity Base64: {identity_b64}") from error
 
     if len(identity_bytes) != 20:
         raise ValueError(
@@ -190,15 +182,13 @@ def iter_descriptors(
     conn: sqlite3.Connection,
 ) -> Iterator[tuple[int, str, int]]:
     """Yield descriptors ordered so their target consensus index never decreases."""
-    cursor = conn.execute(
-        """
+    cursor = conn.execute("""
         SELECT id, fingerprint, published
         FROM server_descriptors
         WHERE fingerprint IS NOT NULL
           AND published IS NOT NULL
         ORDER BY published, id
-        """
-    )
+        """)
 
     for descriptor_id, fingerprint, published in cursor:
         normalized_fingerprint = str(fingerprint).replace(" ", "").upper()
@@ -206,9 +196,7 @@ def iter_descriptors(
 
 
 def build_update_sql() -> str:
-    assignments = ", ".join(
-        f"{FLAG_COLUMNS[flag]} = ?" for flag in FLAGS
-    )
+    assignments = ", ".join(f"{FLAG_COLUMNS[flag]} = ?" for flag in FLAGS)
     return f"UPDATE server_descriptors SET {assignments} WHERE id = ?"
 
 
@@ -216,10 +204,7 @@ def flag_update_values(
     descriptor_id: int,
     relay_flags: frozenset[str],
 ) -> tuple[int, ...]:
-    return tuple(
-        [1 if flag in relay_flags else 0 for flag in FLAGS]
-        + [descriptor_id]
-    )
+    return tuple([1 if flag in relay_flags else 0 for flag in FLAGS] + [descriptor_id])
 
 
 def flush_group(
@@ -233,9 +218,7 @@ def flush_group(
     if not descriptors:
         return 0, 0
 
-    print(
-        f"Parsing {consensus.path} for {len(descriptors)} descriptor row(s)"
-    )
+    print(f"Parsing {consensus.path} for {len(descriptors)} descriptor row(s)")
     flags_by_fingerprint = parse_consensus_flags(consensus.path)
 
     updated = 0
@@ -289,10 +272,7 @@ def main() -> None:
         "--commit-every-consensus",
         type=int,
         default=1,
-        help=(
-            "Commit after this many parsed consensus files "
-            "(default: 1)"
-        ),
+        help=("Commit after this many parsed consensus files " "(default: 1)"),
     )
     args = parser.parse_args()
 
@@ -386,4 +366,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

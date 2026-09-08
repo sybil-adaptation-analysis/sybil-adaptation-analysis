@@ -1,8 +1,9 @@
 import sqlite3
 
+
 def init_db(conn):
     conn.execute("PRAGMA foreign_keys = ON")
-    '''
+    """
             - hibernating
                 bool ..
                 if 1, then relay was hibernating when descriptor was published
@@ -34,7 +35,7 @@ right now, this item can practically only be used to advertise a single IPv6 end
                 At most once.
                 No arguments, but extra arguments SHOULD be accepted and ignored
 
-    '''
+    """
 
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS server_descriptors (
@@ -137,5 +138,3 @@ right now, this item can practically only be used to advertise a single IPv6 end
         CREATE INDEX IF NOT EXISTS idx_ipv6_policy_fingerprint
         ON descriptor_ipv6_policy_rules(fingerprint);
     """)
-
-

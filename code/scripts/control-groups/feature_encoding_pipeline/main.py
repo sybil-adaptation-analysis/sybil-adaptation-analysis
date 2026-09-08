@@ -21,7 +21,6 @@ from visualize_control_group_reusage_count import plot_control_reuse
 
 from export_controls import export_control_groups
 
-
 DB_PATH = "../tor_2023_joined.sqlite"
 TABLE = "joined_dataset"
 OUTPUT_CSV = "control_groups.csv"
@@ -40,7 +39,6 @@ def main():
 
     # STEP 3: remove identifiers / currently unused fields.
     df = drop_unused_columns(df)
-
 
     # feature_engineering.py
     # STEP 4: feature engineering.
@@ -65,7 +63,6 @@ def main():
         raw_features=f,
         top_n=15,
     )
-
 
     # propensity_matching.py
     # STEP 7: initial propensity matching.
@@ -113,36 +110,35 @@ def main():
 
     # plot propensity validation
     plot_propensity_scores(ps, labels)
-    
+
     # plot distance between rejected and control
     plot_match_distances(matches_final, DEFAULT_CAL)
 
     # plot ctrl group reuse
     plot_control_reuse(matches_final)
 
-
     # STEP 10.1: PCA
-#    plot_matched_projection(
-#        Xs,
-#        matches_final,
-#        method="pca",
-#    )
-#
-#
-#    # STEP 10.2: t-SNE
-#    plot_matched_projection(
-#        Xs,
-#        matches_final,
-#        method="tsne",
-#    )
+    #    plot_matched_projection(
+    #        Xs,
+    #        matches_final,
+    #        method="pca",
+    #    )
+    #
+    #
+    #    # STEP 10.2: t-SNE
+    #    plot_matched_projection(
+    #        Xs,
+    #        matches_final,
+    #        method="tsne",
+    #    )
 
     # export_controls.py
     # STEP 11: export control groups.
-    #out = export_control_groups(
+    # out = export_control_groups(
     #   matches_final,
     #   fp_map,
     #   output_path=OUTPUT_CSV,
-    #)
+    # )
 
     return {
         "features": f,
@@ -156,7 +152,7 @@ def main():
         "caliper_results": caliper_results,
         "final_matches": matches_final,
         "balance": bal,
-        #"output": out,
+        # "output": out,
     }
 
 

@@ -1,7 +1,6 @@
 def create_tables(conn):
 
-    conn.executescript(
-        """
+    conn.executescript("""
         CREATE TABLE server_descriptors (
             id INTEGER PRIMARY KEY,
             fingerprint TEXT,
@@ -137,16 +136,14 @@ def create_tables(conn):
             flag_valid INTEGER DEFAULT 0,
             flag_v2_dir INTEGER DEFAULT 0
         );
-        """
-    )
+        """)
 
     conn.commit()
 
 
 def create_indexes(conn):
 
-    conn.executescript(
-        """
+    conn.executescript("""
         CREATE INDEX idx_staging_digest
         ON staging_descriptors(digest);
 
@@ -161,21 +158,16 @@ def create_indexes(conn):
 
         CREATE INDEX idx_ipv6_descriptor
         ON descriptor_ipv6_policy_rules(descriptor_id);
-        """
-    )
+        """)
 
     conn.commit()
 
 
 def condense_database(conn):
 
-    print(
-        "Selecting last Valid + Running consensus "
-        "per fingerprint/month..."
-    )
+    print("Selecting last Valid + Running consensus " "per fingerprint/month...")
 
-    conn.executescript(
-        """
+    conn.executescript("""
         DROP TABLE IF EXISTS selected;
 
 
@@ -242,20 +234,14 @@ def condense_database(conn):
          AND d.fingerprint = c.fingerprint
 
         WHERE c.rn = 1;
-        """
-    )
+        """)
 
-    count = conn.execute(
-        """
+    count = conn.execute("""
         SELECT COUNT(*)
         FROM selected
-        """
-    ).fetchone()[0]
+        """).fetchone()[0]
 
-    print(
-        f"Selected descriptor snapshots: "
-        f"{count:,}"
-    )
+    print(f"Selected descriptor snapshots: " f"{count:,}")
 
     copy_selected_descriptors(conn)
     copy_selected_rules(conn)
@@ -265,8 +251,7 @@ def condense_database(conn):
 
 def copy_selected_descriptors(conn):
 
-    conn.execute(
-        """
+    conn.execute("""
         INSERT INTO server_descriptors (
 
             fingerprint,
@@ -348,17 +333,13 @@ def copy_selected_descriptors(conn):
 
         JOIN staging_descriptors d
           ON d.id = s.old_id;
-        """
-    )
+        """)
 
-    conn.execute(
-        """
+    conn.execute("""
         DROP TABLE IF EXISTS descriptor_map;
-        """
-    )
+        """)
 
-    conn.execute(
-        """
+    conn.execute("""
         CREATE TABLE descriptor_map AS
 
         SELECT
@@ -377,11 +358,9 @@ def copy_selected_descriptors(conn):
 
          AND new.consensus_time =
              s.consensus_time;
-        """
-    )
+        """)
     # validate mappings
-    duplicates = conn.execute(
-        """
+    duplicates = conn.execute("""
         SELECT
             old_id,
             consensus_time,
@@ -394,27 +373,20 @@ def copy_selected_descriptors(conn):
             consensus_time
 
         HAVING COUNT(*) > 1
-        """
-    ).fetchall()
+        """).fetchall()
 
     if duplicates:
-        raise RuntimeError(
-            "descriptor_map contains duplicate snapshot mappings"
-        )
+        raise RuntimeError("descriptor_map contains duplicate snapshot mappings")
 
-    selected_count = conn.execute(
-        """
+    selected_count = conn.execute("""
         SELECT COUNT(*)
         FROM selected
-        """
-    ).fetchone()[0]
+        """).fetchone()[0]
 
-    mapped_count = conn.execute(
-        """
+    mapped_count = conn.execute("""
         SELECT COUNT(*)
         FROM descriptor_map
-        """
-    ).fetchone()[0]
+        """).fetchone()[0]
 
     if mapped_count != selected_count:
         raise RuntimeError(
@@ -426,8 +398,7 @@ def copy_selected_descriptors(conn):
 
 def copy_selected_rules(conn):
 
-    conn.execute(
-        """
+    conn.execute("""
         INSERT INTO descriptor_exit_policy_rules (
             fingerprint,
             descriptor_id,
@@ -451,12 +422,9 @@ def copy_selected_rules(conn):
 
         JOIN descriptor_map m
           ON m.old_id = r.descriptor_id;
-        """
-    )
+        """)
 
-
-    conn.execute(
-        """
+    conn.execute("""
         INSERT INTO descriptor_ipv6_policy_rules (
             descriptor_id,
             fingerprint,
@@ -476,5 +444,4 @@ def copy_selected_rules(conn):
 
         JOIN descriptor_map m
           ON m.old_id = r.descriptor_id;
-        """
-    )
+        """)

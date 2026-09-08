@@ -2,7 +2,7 @@ import sqlite3
 import warnings
 import pandas as pd
 
-'''
+"""
 tables:
 - descriptor_exit_policy_rules
 cid  name             type     notnull  dflt_value  pk
@@ -70,22 +70,26 @@ joins:
 - join server_descriptors with descriptor_ipv6_policy_rules on descriptor_id
 - join server_descriptors with rejected_fingerprints on fingerprint
 
-'''
+"""
 db_path = "../corrected_ultra_condensed.sqlite"
 conn = sqlite3.connect(db_path)
 
 server_descriptors = pd.read_sql("SELECT * FROM server_descriptors", conn)
 rejected_fingerprints = pd.read_sql("SELECT * FROM rejected_fingerprints", conn)
-descriptor_ipv6_policy_rules = pd.read_sql("SELECT * FROM descriptor_ipv6_policy_rules ORDER BY descriptor_id, id", conn)
-descriptor_exit_policy_rules = pd.read_sql("SELECT * FROM descriptor_exit_policy_rules ORDER BY descriptor_id, rule_order", conn)
+descriptor_ipv6_policy_rules = pd.read_sql(
+    "SELECT * FROM descriptor_ipv6_policy_rules ORDER BY descriptor_id, id", conn
+)
+descriptor_exit_policy_rules = pd.read_sql(
+    "SELECT * FROM descriptor_exit_policy_rules ORDER BY descriptor_id, rule_order",
+    conn,
+)
 
 conn.close()
 
 # Joins
 # exit_policy_rules
 ipv4_rules_grouped = (
-    descriptor_exit_policy_rules
-    .groupby("descriptor_id", sort=False)
+    descriptor_exit_policy_rules.groupby("descriptor_id", sort=False)
     .apply(
         lambda group: group[
             [
@@ -98,7 +102,7 @@ ipv4_rules_grouped = (
                 "port_spec_end",
             ]
         ].to_dict("records"),
-        include_groups=False
+        include_groups=False,
     )
     .rename("exit_policy_rules")
     .reset_index()
@@ -107,8 +111,7 @@ ipv4_rules_grouped = (
 
 # IPV6 rules
 ipv6_rules_grouped = (
-    descriptor_ipv6_policy_rules
-    .groupby("descriptor_id", sort=False)
+    descriptor_ipv6_policy_rules.groupby("descriptor_id", sort=False)
     .apply(
         lambda group: group[
             [
@@ -119,23 +122,18 @@ ipv6_rules_grouped = (
                 "port_end",
             ]
         ].to_dict("records"),
-        include_groups=False
+        include_groups=False,
     )
     .rename("ipv6_policy_rules")
     .reset_index()
 )
 
 # rejected fingerprints
-rejected = (
-    rejected_fingerprints[["fingerprint"]]
-    .drop_duplicates()
-    .assign(rejected=1)
-)
+rejected = rejected_fingerprints[["fingerprint"]].drop_duplicates().assign(rejected=1)
 
 
 df = (
-    server_descriptors
-    .merge(
+    server_descriptors.merge(
         ipv4_rules_grouped,
         left_on="id",
         right_on="descriptor_id",

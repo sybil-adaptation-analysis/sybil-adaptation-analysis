@@ -1,8 +1,6 @@
 def remove_leaky_features(f):
     feat_cols = [
-        c
-        for c in f.columns
-        if c not in ("label", "period_year", "period_month")
+        c for c in f.columns if c not in ("label", "period_year", "period_month")
     ]
 
     leak = []
@@ -20,16 +18,10 @@ def remove_leaky_features(f):
             if p0 < 0.005 and p1 > 0.05:
                 leak.append(column, round(p0, 4), round(p1, 4))
 
-    print(
-        "Leakage suspects  "
-        "(feature, P(=1|benign), P(=1|rejected)):"
-    )
+    print("Leakage suspects  " "(feature, P(=1|benign), P(=1|rejected)):")
 
     for column, benign, rejected in leak:
-        print(
-            f"   {column:20s}  "
-            f"benign={benign}   rejected={rejected}"
-        )
+        print(f"   {column:20s}  " f"benign={benign}   rejected={rejected}")
 
     leaky = [column for column, _, _ in leak]
     feat_cols = [column for column in feat_cols if column not in leaky]

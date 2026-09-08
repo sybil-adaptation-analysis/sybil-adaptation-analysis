@@ -29,21 +29,24 @@ def parse_json(path):
 
 
 def insert_fingerprints(conn, fingerprints):
-    conn.executemany("""
+    conn.executemany(
+        """
         INSERT INTO rejected_fingerprints (
             fingerprint,
             year,
             month
         )
         VALUES (?, ?, ?)
-    """, [
-        (
-            fp["fingerprint"],
-            fp["year"],
-            fp["month"],
-        )
-        for fp in fingerprints
-    ])
+    """,
+        [
+            (
+                fp["fingerprint"],
+                fp["year"],
+                fp["month"],
+            )
+            for fp in fingerprints
+        ],
+    )
 
 
 def main():
@@ -51,16 +54,9 @@ def main():
         description="Import rejected fingerprints into SQLite."
     )
 
-    parser.add_argument(
-        "--db",
-        default="tor_network.sqlite",
-        help="SQLite database."
-    )
+    parser.add_argument("--db", default="tor_network.sqlite", help="SQLite database.")
 
-    parser.add_argument(
-        "json_file",
-        help="JSON file containing rejected fingerprints."
-    )
+    parser.add_argument("json_file", help="JSON file containing rejected fingerprints.")
 
     args = parser.parse_args()
 

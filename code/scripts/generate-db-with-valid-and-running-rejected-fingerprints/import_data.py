@@ -35,9 +35,10 @@ def files_in(root):
         yield path
 
 
-# ============================================================
-# DESCRIPTORS
-# ============================================================
+# =========== #
+# DESCRIPTORS #
+# =========== #
+
 
 def import_descriptors(conn, root):
 
@@ -45,9 +46,7 @@ def import_descriptors(conn, root):
 
     for path in files_in(root):
 
-        digest = descriptor_digest_from_path(
-            path
-        )
+        digest = descriptor_digest_from_path(path)
 
         if digest is None:
             continue
@@ -60,15 +59,10 @@ def import_descriptors(conn, root):
         if result is None:
             continue
 
-        descriptor, exit_rules, ipv6_rules = (
-            result
-        )
+        descriptor, exit_rules, ipv6_rules = result
 
-        if not (
-            START_TS
-            <= descriptor["published"]
-            < END_TS
-        ):
+        # remove this when working with full dataset
+        if not (START_TS <= descriptor["published"] < END_TS):
             continue
 
         cur = conn.execute(
@@ -167,9 +161,7 @@ def import_descriptors(conn, root):
 
         if count % 10_000 == 0:
             conn.commit()
-            print(
-                f"{count:,} descriptors imported"
-            )
+            print(f"{count:,} descriptors imported")
 
     conn.commit()
 
@@ -225,44 +217,29 @@ def parse_descriptor(path, digest):
             elif line.startswith("fingerprint "):
 
                 state["fingerprint"] = (
-                    line
-                    .removeprefix("fingerprint ")
-                    .replace(" ", "")
-                    .upper()
+                    line.removeprefix("fingerprint ").replace(" ", "").upper()
                 )
 
             elif line.startswith("published "):
 
                 p = line.split()
 
-                state["published"] = (
-                    parse_datetime(
-                        p[1],
-                        p[2],
-                    )
+                state["published"] = parse_datetime(
+                    p[1],
+                    p[2],
                 )
 
             elif line.startswith("platform "):
 
-                state["platform"] = (
-                    line.removeprefix(
-                        "platform "
-                    )
-                )
+                state["platform"] = line.removeprefix("platform ")
 
             elif line.startswith("proto "):
 
-                state["protocols"] = (
-                    line.removeprefix(
-                        "proto "
-                    )
-                )
+                state["protocols"] = line.removeprefix("proto ")
 
             elif line.startswith("uptime "):
 
-                state["uptime"] = int(
-                    line.split()[1]
-                )
+                state["uptime"] = int(line.split()[1])
 
             elif line.startswith("bandwidth "):
 
@@ -274,35 +251,25 @@ def parse_descriptor(path, digest):
 
             elif line.startswith("or-address "):
 
-                value = line.removeprefix(
-                    "or-address "
-                )
+                value = line.removeprefix("or-address ")
 
                 if state["or_address"] is None:
 
                     if value.startswith("["):
 
-                        address, port = (
-                            value[1:].split("]:")
-                        )
+                        address, port = value[1:].split("]:")
 
                     else:
 
-                        address, port = (
-                            value.rsplit(":", 1)
-                        )
+                        address, port = value.rsplit(":", 1)
 
                     state["or_address"] = address
-                    state["or_address_port"] = int(
-                        port
-                    )
+                    state["or_address_port"] = int(port)
 
             elif line == "allow-single-hop-exits":
                 state["allow_single_hop_exits"] = 1
 
-            elif line.startswith(
-                "hidden-service-dir"
-            ):
+            elif line.startswith("hidden-service-dir"):
                 state["hidden_service_dir"] = 1
 
             elif line == "caches-extra-info":
@@ -312,17 +279,11 @@ def parse_descriptor(path, digest):
                 state["tunnelled_dir_server"] = 1
 
             elif line.startswith("hibernating "):
-                state["hibernating"] = int(
-                    line.split()[1]
-                )
+                state["hibernating"] = int(line.split()[1])
 
-            elif line.startswith(
-                "ipv6-policy "
-            ):
+            elif line.startswith("ipv6-policy "):
 
-                action, ports = (
-                    parse_ipv6_policy(line)
-                )
+                action, ports = parse_ipv6_policy(line)
 
                 for start, end in ports:
 
@@ -334,14 +295,9 @@ def parse_descriptor(path, digest):
                         }
                     )
 
-            elif (
-                line.startswith("accept ")
-                or line.startswith("reject ")
-            ):
+            elif line.startswith("accept ") or line.startswith("reject "):
 
-                action, address, ports = (
-                    parse_exit_policy(line)
-                )
+                action, address, ports = parse_exit_policy(line)
 
                 for start, end in ports:
 
@@ -357,10 +313,7 @@ def parse_descriptor(path, digest):
 
                     rule_order += 1
 
-    if (
-        state["fingerprint"] is None
-        or state["published"] is None
-    ):
+    if state["fingerprint"] is None or state["published"] is None:
         return None
 
     return (
@@ -370,9 +323,10 @@ def parse_descriptor(path, digest):
     )
 
 
-# ============================================================
-# CONSENSUSES
-# ============================================================
+# =========== #
+# CONSENSUSES #
+# =========== #
+
 
 def import_consensuses(conn, root):
 
@@ -404,22 +358,13 @@ def parse_consensus(conn, path):
 
                 p = line.split()
 
-                consensus_time = (
-                    parse_datetime(
-                        p[1],
-                        p[2],
-                    )
-                )
+                consensus_time = parse_datetime(p[1], p[2])
 
-                if not (
-                    START_TS
-                    <= consensus_time
-                    < END_TS
-                ):
+                # remove this when working with full dataset
+                if not (START_TS <= consensus_time < END_TS):
                     return
 
             elif line.startswith("r "):
-
                 if relay:
                     save_consensus_relay(
                         conn,
@@ -432,12 +377,8 @@ def parse_consensus(conn, path):
                 try:
 
                     relay = {
-                        "fingerprint":
-                            b64_to_hex(p[2]),
-
-                        "digest":
-                            b64_to_hex(p[3]),
-
+                        "fingerprint": b64_to_hex(p[2]),
+                        "digest": b64_to_hex(p[3]),
                         "flags": set(),
                     }
 
@@ -445,36 +386,19 @@ def parse_consensus(conn, path):
 
                     relay = None
 
-            elif (
-                line.startswith("s ")
-                and relay
-            ):
+            elif line.startswith("s ") and relay:
 
-                relay["flags"] = set(
-                    line.split()[1:]
-                )
+                relay["flags"] = set(line.split()[1:])
 
     if relay:
 
-        save_consensus_relay(
-            conn,
-            relay,
-            consensus_time,
-        )
+        save_consensus_relay(conn, relay, consensus_time)
 
 
-def save_consensus_relay(
-    conn,
-    relay,
-    consensus_time,
-):
-
+def save_consensus_relay(conn, relay, consensus_time):
     flags = relay["flags"]
 
-    values = [
-        1 if flag in flags else 0
-        for flag in FLAG_COLUMNS
-    ]
+    values = [1 if flag in flags else 0 for flag in FLAG_COLUMNS]
 
     conn.execute(
         """
@@ -493,9 +417,10 @@ def save_consensus_relay(
     )
 
 
-# ============================================================
-# REJECTED
-# ============================================================
+# ======== #
+# REJECTED #
+# ======== #
+
 
 def import_rejected(conn, path):
 

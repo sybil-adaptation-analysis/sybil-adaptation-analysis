@@ -2,7 +2,6 @@ import json
 import sqlite3
 import pandas as pd
 
-
 # ============================================================
 # LOAD DATABASE
 # ============================================================
@@ -47,8 +46,7 @@ conn.close()
 # ============================================================
 
 ipv4_rules_grouped = (
-    descriptor_exit_policy_rules
-    .groupby("descriptor_id", sort=False)
+    descriptor_exit_policy_rules.groupby("descriptor_id", sort=False)
     .apply(
         lambda group: group[
             [
@@ -73,8 +71,7 @@ ipv4_rules_grouped = (
 # ============================================================
 
 ipv6_rules_grouped = (
-    descriptor_ipv6_policy_rules
-    .groupby("descriptor_id", sort=False)
+    descriptor_ipv6_policy_rules.groupby("descriptor_id", sort=False)
     .apply(
         lambda group: group[
             [
@@ -100,11 +97,7 @@ ipv6_rules_grouped = (
 # it was rejected.
 # ============================================================
 
-rejected = (
-    rejected_fingerprints[["fingerprint"]]
-    .drop_duplicates()
-    .assign(rejected=1)
-)
+rejected = rejected_fingerprints[["fingerprint"]].drop_duplicates().assign(rejected=1)
 
 
 # ============================================================
@@ -113,7 +106,6 @@ rejected = (
 
 df = (
     server_descriptors
-
     # IPv4 exit-policy rules
     .merge(
         ipv4_rules_grouped,
@@ -122,7 +114,6 @@ df = (
         how="left",
     )
     .drop(columns="descriptor_id")
-
     # IPv6 policy rules
     .merge(
         ipv6_rules_grouped,
@@ -131,7 +122,6 @@ df = (
         how="left",
     )
     .drop(columns="descriptor_id")
-
     # Ever-rejected fingerprint label
     .merge(
         rejected,
@@ -141,11 +131,7 @@ df = (
 )
 
 
-df["rejected"] = (
-    df["rejected"]
-    .fillna(0)
-    .astype(int)
-)
+df["rejected"] = df["rejected"].fillna(0).astype(int)
 
 
 # ============================================================
@@ -167,15 +153,11 @@ df["period_month"] = consensus_dt.dt.month.astype(int)
 # ============================================================
 
 df["exit_policy_rules"] = df["exit_policy_rules"].apply(
-    lambda x: json.dumps(x)
-    if isinstance(x, list)
-    else json.dumps([])
+    lambda x: json.dumps(x) if isinstance(x, list) else json.dumps([])
 )
 
 df["ipv6_policy_rules"] = df["ipv6_policy_rules"].apply(
-    lambda x: json.dumps(x)
-    if isinstance(x, list)
-    else json.dumps([])
+    lambda x: json.dumps(x) if isinstance(x, list) else json.dumps([])
 )
 
 
@@ -204,10 +186,7 @@ conn.close()
 print(f"Rows: {len(df):,}")
 print(f"Fingerprints: {df['fingerprint'].nunique():,}")
 
-print(
-    f"Rejected rows: "
-    f"{df['rejected'].sum():,}"
-)
+print(f"Rejected rows: " f"{df['rejected'].sum():,}")
 
 print(
     f"Rejected fingerprints: "

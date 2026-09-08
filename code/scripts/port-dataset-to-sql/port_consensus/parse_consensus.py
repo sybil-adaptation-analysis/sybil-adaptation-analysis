@@ -1,9 +1,11 @@
 from pathlib import Path
 import base64
 
+
 def b64_to_hex(identity_b64: str) -> str:
     padding = "=" * ((4 - len(identity_b64) % 4) % 4)
     return base64.b64decode(identity_b64 + padding).hex().upper()
+
 
 def parse_consensus(path: Path) -> dict:
     valid_after = None
@@ -25,14 +27,16 @@ def parse_consensus(path: Path) -> dict:
                 parts = line.split()
 
                 if len(parts) >= 7:
-                    dir_sources.append({
-                        "authority_nickname": parts[1],
-                        "authority_identity_fingerprint": parts[2],
-                        "hostname": parts[3],
-                        "ipv4_address": parts[4],
-                        "dir_port": int(parts[5]),
-                        "or_port": int(parts[6]),
-                    })
+                    dir_sources.append(
+                        {
+                            "authority_nickname": parts[1],
+                            "authority_identity_fingerprint": parts[2],
+                            "hostname": parts[3],
+                            "ipv4_address": parts[4],
+                            "dir_port": int(parts[5]),
+                            "or_port": int(parts[6]),
+                        }
+                    )
 
             elif line.startswith("r "):
                 parts = line.split()
@@ -51,7 +55,6 @@ def parse_consensus(path: Path) -> dict:
                     "ip_address": parts[6],
                     "or_port": int(parts[7]),
                     "dir_port": int(parts[8]),
-
                     "or_addresses": [],
                     "flags": [],
                     "tor_version": None,
