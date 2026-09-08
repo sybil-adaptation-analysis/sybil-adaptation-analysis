@@ -54,3 +54,11 @@ For "ipv4" feature engineering
     how to match/score based on exact value of feature (in this case country ID / ASN ID)
 eg: 192.229.19.20 is close to 192.229.19.190 but might be own by completely different ASN
 ASN with ID 1111 is close to 1112 bu might be in a complettely different county.
+
+
+
+
+
+# Parsings
+FP were not identical across descriptor - consensus - rejected FP.
+Uniformed to AAAABBBBCCCCDDDD...

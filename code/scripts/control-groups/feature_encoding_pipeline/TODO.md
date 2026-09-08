@@ -12,3 +12,6 @@
 - "BadExit" if the router is believed to be useless as an exit node
              (because its ISP censors it, because it is behind a restrictive
              proxy, or for some similar reason).
+
+# Testings
+- removed `ipv4` and `log_bandwidth_observed` 

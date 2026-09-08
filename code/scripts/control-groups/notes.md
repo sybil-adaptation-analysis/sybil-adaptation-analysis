@@ -1,86 +1,50 @@
-# To select the occurence of OSs in the db:
+# Database
 
-my plateforms are like this: Tor 0.4.4.7 on Linux so select only the last word
+File name: `tor_2023_joined.sqlite`
 
-## Query:
 ```
-SELECT
-    SUBSTR(platform, INSTR(platform, ' on ') + 4) AS os,
-    COUNT(*) AS count
-FROM server_descriptors
-WHERE platform IS NOT NULL
-GROUP BY os
-ORDER BY count DESC
-LIMIT 20;
-```
-## Result (top 20)
-```
-os                              count
-------------------------------  -------
-Linux                           1105544
-FreeBSD                         52202
-OpenBSD                         8898
-Windows Vista                   4848
-Windows 8 [or later]            4351
-Windows 7                       3989
-Windows 8                       3857
-Windows XP                      1509
-Darwin                          1253
-Windows Server 2012 [or later]  1040
-SunOS                           732
-NetBSD                          589
-ElectroBSD                      454
-Windows 8 [server]              309
-DragonFly                       107
-GNU/kFreeBSD                    105
-Windows Server 2008 R2          92
-Windows 7 [server]              82
-GNU/Linux-libre                 68
-Windows Server 2003 [server]    55
-```
-
-# `OR_PORT`
-
-## Query
-```
-SELECT
-    or_port,
-    COUNT(*) AS count
-FROM joined_dataset
-GROUP BY or_port
-ORDER BY count DESC
-LIMIT 10;
+PRAGMA table_info(joined_dataset);
+cid  name                    type     notnull  dflt_value  pk
+---  ----------------------  -------  -------  ----------  --
+0    id                      INTEGER  0                    0
+1    fingerprint             TEXT     0                    0
+2    ipv4_address            TEXT     0                    0
+3    or_port                 INTEGER  0                    0
+4    socks_port              INTEGER  0                    0
+5    dir_port                INTEGER  0                    0
+6    platform                TEXT     0                    0
+7    protocols               TEXT     0                    0
+8    published               INTEGER  0                    0
+9    consensus_time          INTEGER  0                    0
+10   uptime                  INTEGER  0                    0
+11   bandwidth_avg           INTEGER  0                    0
+12   bandwidth_burst         INTEGER  0                    0
+13   bandwidth_observed      INTEGER  0                    0
+14   or_address              TEXT     0                    0
+15   or_address_port         REAL     0                    0
+16   allow_single_hop_exits  INTEGER  0                    0
+17   hidden_service_dir      INTEGER  0                    0
+18   hibernating             INTEGER  0                    0
+19   caches_extra_info       INTEGER  0                    0
+20   tunnelled_dir_server    INTEGER  0                    0
+21   source_descriptor_file  TEXT     0                    0
+22   flag_authority          INTEGER  0                    0
+23   flag_bad_exit           INTEGER  0                    0
+24   flag_exit               INTEGER  0                    0
+25   flag_fast               INTEGER  0                    0
+26   flag_guard              INTEGER  0                    0
+27   flag_hs_dir             INTEGER  0                    0
+28   flag_middle_only        INTEGER  0                    0
+29   flag_no_ed_consensus    INTEGER  0                    0
+30   flag_stable             INTEGER  0                    0
+31   flag_stale_desc         INTEGER  0                    0
+32   flag_running            INTEGER  0                    0
+33   flag_valid              INTEGER  0                    0
+34   flag_v2_dir             INTEGER  0                    0
+35   exit_policy_rules       TEXT     0                    0
+36   ipv6_policy_rules       TEXT     0                    0
+37   rejected                INTEGER  0                    0
+38   period_year             INTEGER  0                    0
+39   period_month            INTEGER  0                    0
 ```
 
-## Result
-```
-or_port  count                                                                                            -------  ------                                                                                           9001     427778                                                                                           443      387446                                                                                           9000     20843                                                                                            9002     17526                                                                                            9100     16175                                                                                            8443     15272                                                                                            80       9732                                                                                             8080     9299                                                                                             9003     9002                                                                                             9004     6025
-```
-
-## Proto
-proto | numericID
------------------
-Link	0
-LinkAuth	1
-Relay	2
-DirCache	3
-HSDir	4
-HSIntro	5
-HSRend	6
-Desc	7
-Microdesc	8
-Cons	9
-Padding	10
-FlowCtrl	11
-Conflux	12
-
-
-### outdated protocol format:
-All outdated proto formats match exactly string:
-protocols Link 1 2 Circuit 1
-
-
-## Regarding BadExit
-"BadExit" if the router is believed to be useless as an exit node
-             (because its ISP censors it, because it is behind a restrictive
-             proxy, or for some similar reason).
