@@ -3,11 +3,7 @@ import numpy as np
 
 
 def plot_love_plot(bal, cal):
-    """
-    Plot absolute standardized mean differences before and after matching.
-
-    This reproduces STEP 10.0 of the original script.
-    """
+    # plot absolute standardized mean differences before and after matching.
     fig, ax = plt.subplots(
         figsize=(7, 0.34 * len(bal) + 1)
     )
@@ -67,4 +63,5 @@ def plot_love_plot(bal, cal):
     ax.invert_yaxis()
 
     plt.tight_layout()
+    plt.savefig("plots/loveplot.jpg")
     plt.show()

@@ -38,6 +38,7 @@ def plot_control_reuse(matches):
     ax.set_yscale("log")
 
     plt.tight_layout()
+    plt.savefig("plots/control_reuse_count.jpg")
     plt.show()
 
     print(

@@ -6,34 +6,13 @@ from propensity_matching import match_propensity
 
 DEFAULT_CAL = 0.2
 
-
 def smd(a, b):
-    """
-    Standardized mean difference.
-    """
-    d = np.sqrt(
-        (
-            a.var(ddof=1)
-            + b.var(ddof=1)
-        )
-        / 2
-    )
-
+    d = np.sqrt((a.var(ddof=1) + b.var(ddof=1)) / 2)
     return 0.0 if d == 0 else (a.mean() - b.mean()) / d
 
 
-def verify_balance(
-    Xs,
-    labels,
-    strata,
-    feat_cols,
-    cal=DEFAULT_CAL,
-):
-    """
-    Run the final matching and compare feature balance before and after.
-
-    This reproduces STEP 9 of the original script.
-    """
+def verify_balance(Xs, labels, strata, feat_cols, cal=DEFAULT_CAL):
+    # Step 9
     matches_final, _ = match_propensity(
         Xs,
         labels,

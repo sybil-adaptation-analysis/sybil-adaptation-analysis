@@ -11,12 +11,15 @@ from balance_verification import (
     DEFAULT_CAL,
     verify_balance,
 )
+from debug_propensity import debug_propensity_model
+
 from visualize_balance import plot_love_plot
 from visualize_similarity import plot_matched_projection
+from visualize_propensity_score_evaluation import plot_propensity_scores
+from visualize_distance_rejected_control import plot_match_distances
+from visualize_control_group_reusage_count import plot_control_reuse
+
 from export_controls import export_control_groups
-from propensity_score_evaluation import plot_propensity_scores
-from visualise_distance_rejected_control import plot_match_distances
-from control_group_reusage_count import plot_control_reuse
 
 
 DB_PATH = "../tor_2023_joined.sqlite"
@@ -53,6 +56,16 @@ def main():
         f,
         feat_cols,
     )
+
+    # debug propensity
+    importance, group_means = debug_propensity_model(
+        Xs=Xs,
+        labels=labels,
+        feat_cols=feat_cols,
+        raw_features=f,
+        top_n=15,
+    )
+
 
     # propensity_matching.py
     # STEP 7: initial propensity matching.

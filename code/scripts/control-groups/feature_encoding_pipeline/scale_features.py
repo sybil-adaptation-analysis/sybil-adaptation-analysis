@@ -3,11 +3,7 @@ from sklearn.preprocessing import StandardScaler
 
 
 def encode_and_scale(f, feat_cols):
-    """
-    Median-fill the selected features and standardize them.
-
-    This reproduces STEP 6 of the original script.
-    """
+    # Step 6
     X = f[feat_cols].fillna(f[feat_cols].median())
 
     Xs = pd.DataFrame(
@@ -18,8 +14,6 @@ def encode_and_scale(f, feat_cols):
 
     labels = f["label"]
     strata = f[["period_year", "period_month"]]
-
-    # Preserved from the original script.
     Xs.describe().round(2).T[["mean", "std", "min", "max"]].head()
 
     return Xs, labels, strata

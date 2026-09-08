@@ -14,9 +14,6 @@ DEFAULT_CALIPERS = [
 
 
 def smd(a, b):
-    """
-    Standardized mean difference.
-    """
     d = np.sqrt(
         (a.var(ddof=1) + b.var(ddof=1))
         / 2
@@ -25,18 +22,8 @@ def smd(a, b):
     return 0.0 if d == 0 else (a.mean() - b.mean()) / d
 
 
-def evaluate_calipers(
-    Xs,
-    labels,
-    strata,
-    feat_cols,
-    calipers=DEFAULT_CALIPERS,
-):
-    """
-    Compare matching coverage and mean absolute SMD for several calipers.
-
-    This reproduces STEP 8 of the original script.
-    """
+def evaluate_calipers(Xs, labels, strata, feat_cols, calipers=DEFAULT_CALIPERS):
+    # Step 8
     rows = []
 
     for caliper in calipers:
@@ -78,13 +65,7 @@ def evaluate_calipers(
             (
                 caliper,
                 matches.case_idx.nunique(),
-                round(
-                    matches
-                    .groupby("case_idx")
-                    .size()
-                    .mean(),
-                    1,
-                ),
+                round(matches.groupby("case_idx").size().mean(), 1),
                 round(mean_smd, 3),
             )
         )
@@ -99,7 +80,6 @@ def evaluate_calipers(
         ],
     )
 
-    # Preserved behavior: create the DataFrame result.
     print(result)
 
     return result

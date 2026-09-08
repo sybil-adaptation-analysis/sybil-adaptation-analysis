@@ -1,7 +1,7 @@
-# Consensuses
+# 1. Consensuses
 
-# Relay Descriptors
+# 2. Relay Descriptors
 done
 
-# Rejected FPs
+# 3. Rejected FPs
 done

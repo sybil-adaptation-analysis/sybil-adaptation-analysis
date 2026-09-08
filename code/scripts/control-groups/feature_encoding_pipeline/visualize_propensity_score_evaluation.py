@@ -16,6 +16,7 @@ def plot_propensity_scores(ps, labels):
     ax.legend()
 
     plt.tight_layout()
+    plt.savefig("plots/propensity_scores.jpg")
     plt.show()
 
     # Range 

@@ -6,24 +6,9 @@ from sklearn.neighbors import NearestNeighbors
 K = 10
 
 
-def match_propensity(
-    Xs,
-    labels,
-    strata,
-    k=K,
-    threshold=0.2,
-    replacement=True,
-):
-    """
-    Compute propensity scores with LogisticRegression, then perform
-    k-nearest-neighbour matching within each year/month stratum.
-
-    This is STEP 7 of the original script.
-    """
-    lr = LogisticRegression(max_iter=1000).fit(
-        Xs.values,
-        labels.values,
-    )
+def match_propensity(Xs, labels, strata, k=K, threshold=0.2, replacement=True):
+    # Step 7
+    lr = LogisticRegression(max_iter=1000).fit(Xs.values, labels.values)
 
     print("Dataset columns", Xs.columns)
     print("Dataset shape", Xs.shape)
@@ -48,9 +33,7 @@ def match_propensity(
 
     out = []
 
-    for (yr, mo), sub in strata.groupby(
-        ["period_year", "period_month"]
-    ):
+    for (yr, mo), sub in strata.groupby(["period_year", "period_month"]):
         idx = sub.index
         lab = labels.loc[idx]
 

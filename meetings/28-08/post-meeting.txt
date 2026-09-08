@@ -1,0 +1,23 @@
+differenciate the tor version
+there is no point in time where a rejected fp shows up in the consensus. Due to the fact that an invalid and not running nodes don't show up in the consensus.
+
+Common support: still has invariance, we want 
+play with features to balance thing out (maybe some a very close to predictive/rejected state). some features are still very predictive. Find which one.
+Some feature are dominiation for prediction
+
+ctrl groups picked form similar prop score.
+in notebook in archive, ML technique, note book on feature importance.
+=> shows
+make cluster on more sane scoring funciton
+
+
+when propensity score-> drop some features, play with it see what ends up better
+
+create distance metric (how similar nodes are) 
+to find similar -> drop feature that make this worse
+give options to pick ctrl group
+
+
+
+
+which feaures are wa to predictive -> drop them -> redpo historgram see if they are more together, less separate.
