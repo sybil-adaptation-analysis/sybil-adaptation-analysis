@@ -2,10 +2,10 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import NearestNeighbors
 
-K = 10
+# K = 10
 
 
-def match_propensity(Xs, labels, strata, k=K, threshold=0.2, replacement=True):
+def match_propensity(Xs, labels, strata, k, threshold=0.2, replacement=True):
     # Step 7
     lr = LogisticRegression(max_iter=1000).fit(Xs.values, labels.values)
 

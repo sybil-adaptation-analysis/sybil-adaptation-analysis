@@ -25,7 +25,8 @@ DB_PATH = "../tor_2023_joined.sqlite"
 TABLE = "joined_dataset"
 OUTPUT_CSV = "control_groups.csv"
 
-K = 10
+# K = 10
+K = 3
 INITIAL_THRESHOLD = 0.2
 
 
@@ -88,6 +89,7 @@ def main():
         Xs,
         labels,
         strata,
+        K,
         feat_cols,
     )
 
@@ -97,6 +99,7 @@ def main():
         Xs,
         labels,
         strata,
+        K,
         feat_cols,
         cal=DEFAULT_CAL,
     )
@@ -134,11 +137,11 @@ def main():
 
     # export_controls.py
     # STEP 11: export control groups.
-    # out = export_control_groups(
-    #   matches_final,
-    #   fp_map,
-    #   output_path=OUTPUT_CSV,
-    # )
+    out = export_control_groups(
+        matches_final,
+        fp_map,
+        output_path=OUTPUT_CSV,
+    )
 
     return {
         "features": f,

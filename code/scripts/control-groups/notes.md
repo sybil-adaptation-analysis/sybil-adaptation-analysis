@@ -48,3 +48,4 @@ cid  name                    type     notnull  dflt_value  pk
 39   period_month            INTEGER  0                    0
 ```
 
+

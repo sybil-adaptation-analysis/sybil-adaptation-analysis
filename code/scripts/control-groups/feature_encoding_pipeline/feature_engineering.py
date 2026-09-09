@@ -17,7 +17,7 @@ BOOL_COLS = [
 BANDWIDTH_COLS = [
     "bandwidth_avg",
     "bandwidth_burst",
-    # "bandwidth_observed",
+    "bandwidth_observed",
 ]
 
 PROTOCOL_COLS = [

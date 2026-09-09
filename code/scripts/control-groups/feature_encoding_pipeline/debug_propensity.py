@@ -44,7 +44,7 @@ def debug_propensity_model(
 
     # Fit the same type of propensity model.
     lr = LogisticRegression(
-        max_iter=2000,
+        max_iter=1000,
     )
 
     lr.fit(

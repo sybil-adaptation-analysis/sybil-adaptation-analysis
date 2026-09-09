@@ -11,12 +11,13 @@ def smd(a, b):
     return 0.0 if d == 0 else (a.mean() - b.mean()) / d
 
 
-def verify_balance(Xs, labels, strata, feat_cols, cal=DEFAULT_CAL):
+def verify_balance(Xs, labels, strata, k, feat_cols, cal=DEFAULT_CAL):
     # Step 9
     matches_final, _ = match_propensity(
         Xs,
         labels,
         strata,
+        k,
         threshold=cal,
     )
 

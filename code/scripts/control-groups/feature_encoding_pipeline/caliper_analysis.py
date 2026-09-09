@@ -18,7 +18,7 @@ def smd(a, b):
     return 0.0 if d == 0 else (a.mean() - b.mean()) / d
 
 
-def evaluate_calipers(Xs, labels, strata, feat_cols, calipers=DEFAULT_CALIPERS):
+def evaluate_calipers(Xs, labels, strata, k, feat_cols, calipers=DEFAULT_CALIPERS):
     # Step 8
     rows = []
 
@@ -27,6 +27,7 @@ def evaluate_calipers(Xs, labels, strata, feat_cols, calipers=DEFAULT_CALIPERS):
             Xs,
             labels,
             strata,
+            k,
             threshold=caliper,
             replacement=False,
         )

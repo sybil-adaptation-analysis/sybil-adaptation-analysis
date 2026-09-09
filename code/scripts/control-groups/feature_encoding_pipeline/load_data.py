@@ -7,7 +7,8 @@ DEFAULT_TABLE = "joined_dataset"
 
 def load_data(db_path=DEFAULT_DB_PATH, table=DEFAULT_TABLE):
     with sqlite3.connect(db_path) as conn:
-        df = pd.read_sql(f"SELECT * FROM {table}", conn)
+        # df = pd.read_sql(f"SELECT * FROM {table}", conn)
+        df = pd.read_sql(f"SELECT * FROM {table} where period_year = 2023", conn)
 
     print("read successful")
 
@@ -26,7 +27,7 @@ def drop_unused_columns(df):
 
     todos = [
         "ipv4_address",
-        "log_bandwidth_observed",
+        # "log_bandwidth_observed",
         # "flag_valid",
         # "flag_running",
         # "protocols",

@@ -2,9 +2,9 @@ import json
 import sqlite3
 import pandas as pd
 
-# ============================================================
-# LOAD DATABASE
-# ============================================================
+# ============= #
+# LOAD DATABASE #
+# ============= #
 
 db_path = "tor_2023_valid_running.db"
 
@@ -41,9 +41,9 @@ descriptor_exit_policy_rules = pd.read_sql(
 conn.close()
 
 
-# ============================================================
-# GROUP IPv4 EXIT POLICY RULES
-# ============================================================
+# ============================ #
+# GROUP IPv4 EXIT POLICY RULES #
+# ============================ #
 
 ipv4_rules_grouped = (
     descriptor_exit_policy_rules.groupby("descriptor_id", sort=False)
@@ -66,9 +66,9 @@ ipv4_rules_grouped = (
 )
 
 
-# ============================================================
-# GROUP IPv6 POLICY RULES
-# ============================================================
+# ======================= #
+# GROUP IPv6 POLICY RULES #
+# ======================= #
 
 ipv6_rules_grouped = (
     descriptor_ipv6_policy_rules.groupby("descriptor_id", sort=False)
@@ -100,9 +100,9 @@ ipv6_rules_grouped = (
 rejected = rejected_fingerprints[["fingerprint"]].drop_duplicates().assign(rejected=1)
 
 
-# ============================================================
-# JOIN EVERYTHING
-# ============================================================
+# =============== #
+# JOIN EVERYTHING #
+# =============== #
 
 df = (
     server_descriptors

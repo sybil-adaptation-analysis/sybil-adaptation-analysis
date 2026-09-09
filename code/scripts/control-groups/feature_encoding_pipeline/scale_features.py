@@ -4,6 +4,7 @@ from sklearn.preprocessing import StandardScaler
 
 def encode_and_scale(f, feat_cols):
     # Step 6
+    # NaNs values of a feature become median value of that feature. So we dont have NaNs
     X = f[feat_cols].fillna(f[feat_cols].median())
 
     Xs = pd.DataFrame(
