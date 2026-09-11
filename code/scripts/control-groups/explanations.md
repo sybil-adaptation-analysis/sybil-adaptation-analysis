@@ -355,3 +355,7 @@ The key distinction to remember is:
 The propensity score and caliper are tools for constructing the control group; 
 balance diagnostics tell you whether that construction actually succeeded.
 
+---
+# Footnote
+propensity of a server is basically the aggregation of all its covariates/features.
+All of a relay's selected characteristics → encoded/scaled → weighted and aggregated → one propensity score.

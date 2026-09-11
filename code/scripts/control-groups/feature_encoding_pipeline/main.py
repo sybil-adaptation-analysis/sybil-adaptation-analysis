@@ -21,12 +21,13 @@ from visualize_control_group_reusage_count import plot_control_reuse
 
 from export_controls import export_control_groups
 
+# from propensity_covariates_matching import match_propensity
+
 DB_PATH = "../tor_2023_joined.sqlite"
 TABLE = "joined_dataset"
 OUTPUT_CSV = "control_groups.csv"
 
-# K = 10
-K = 3
+K = 10
 INITIAL_THRESHOLD = 0.2
 
 
@@ -74,6 +75,16 @@ def main():
         k=K,
         threshold=INITIAL_THRESHOLD,
     )
+
+    # STEP 7: propensity and covariates matching
+    # matches_p, ps = match_propensity(
+    #    Xs,
+    #    labels,
+    #    strata,
+    #    raw_features=f,
+    #    k=K,
+    #    threshold=INITIAL_THRESHOLD,
+    # )
 
     print(
         f"Propensity (threshold {INITIAL_THRESHOLD}): "

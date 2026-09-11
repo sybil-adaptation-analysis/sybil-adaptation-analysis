@@ -97,6 +97,39 @@ def has_accept_rule(rules):
     return 0
 
 
+def parse_exit_policy_rules(rules):
+    if pd.isna(rules) or rules == "NaN":
+        return []
+
+    return json.loads(rules)
+
+
+def count_accept_rules(rules):
+    rules = parse_exit_policy_rules(rules)
+
+    return sum(1 for rule in rules if rule["action"] == 1)
+
+
+def count_reject_rules(rules):
+    rules = parse_exit_policy_rules(rules)
+
+    return sum(1 for rule in rules if rule["action"] == 0)
+
+
+def accepts_all_ports(rules):
+    rules = parse_exit_policy_rules(rules)
+
+    for rule in rules:
+        if (
+            rule["action"] == 1
+            and rule["port_spec_start"] == 1
+            and rule["port_spec_end"] == 65535
+        ):
+            return 1
+
+    return 0
+
+
 def build_features(df):
     # this reproduces STEP 4 of the original script.
     f = pd.DataFrame(index=df.index)
@@ -105,19 +138,32 @@ def build_features(df):
     # check highest accepted version per protocol
     f = add_protocol_features(df, f)
 
+    # - exit_policy_rule_has_accept
     # - exit_policy_rules
     # - has action = 1 (accepts)
     f["exit_policy_rule_has_accept"] = df["exit_policy_rules"].apply(has_accept_rule)
     # TODO: could derive:
-    # - exit_policy_rule_has_accept
     # - exit_policy_rule_count
+
     # - exit_policy_accept_rule_count
+    f["exit_policy_accept_rule_count"] = df["exit_policy_rules"].apply(
+        count_accept_rules
+    )
+
     # - exit_policy_reject_rule_count
+    f["exit_policy_reject_rule_count"] = df["exit_policy_rules"].apply(
+        count_reject_rules
+    )
+
     # - exit_policy_accepts_all_ports
+    f["exit_policy_accepts_all_ports"] = df["exit_policy_rules"].apply(
+        accepts_all_ports
+    )
 
     # - ipv6_policy_rules
     # - does it have one (is it not 'NaN')
     f["has_ipv6_policy_rule"] = (df["ipv6_policy_rules"] != "NaN").astype(int)
+
     # TODO:
     # - IPv4 address
     # check country + ASN using `geolite`  or `pyasn`
@@ -134,6 +180,9 @@ def build_features(df):
     # Bandwidth encoding.
     for column in BANDWIDTH_COLS:
         f["log_" + column] = np.log1p(df[column])
+
+    # Add average-versus-observed bandwidth feature
+    # f["advertised-versus-observed"] = df["bandwidth_avg"] - df["bandwidth_observed"]
 
     # Uptime encoding.
     f["log_uptime"] = np.log1p(df["uptime"])
