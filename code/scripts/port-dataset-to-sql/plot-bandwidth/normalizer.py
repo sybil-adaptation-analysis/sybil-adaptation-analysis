@@ -3,6 +3,7 @@ import pandas as pd
 
 GRID = np.linspace(0, 100, 101)
 
+
 # changed min_obs to at least 5
 def normalise_trajectories(df, value_col, min_observations=5):
     trajectories = []
@@ -19,10 +20,7 @@ def normalise_trajectories(df, value_col, min_observations=5):
         g = g.sort_values("timestamp")
 
         # one value per timestamp
-        g = (
-            g.groupby("timestamp", as_index=False)[value_col]
-            .median()
-        )
+        g = g.groupby("timestamp", as_index=False)[value_col].median()
 
         if len(g) < min_observations:
             stats["too_few_observations"] += 1
@@ -31,8 +29,8 @@ def normalise_trajectories(df, value_col, min_observations=5):
         # seconds rather than days, for raw temporal resolution of the data
         # loader makes this to_datetime
         elapsed = (
-            g["timestamp"] - g["timestamp"].iloc[0]
-        ).dt.total_seconds().to_numpy()
+            (g["timestamp"] - g["timestamp"].iloc[0]).dt.total_seconds().to_numpy()
+        )
 
         lifetime = elapsed[-1]
 

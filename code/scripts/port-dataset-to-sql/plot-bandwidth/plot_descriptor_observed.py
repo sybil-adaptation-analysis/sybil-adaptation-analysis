@@ -36,8 +36,7 @@ def plot_descriptor_observed(df):
     plt.xlabel("Observed relay lifetime (%)")
     plt.ylabel("Descriptor observed bandwidth")
     plt.title(
-        f"Observed bandwidth over rejected relay lifetime "
-        f"(n={stats['included']:,})"
+        f"Observed bandwidth over rejected relay lifetime " f"(n={stats['included']:,})"
     )
 
     plt.legend()
@@ -45,4 +44,3 @@ def plot_descriptor_observed(df):
     plt.savefig("descriptor-bandwidth-observed-normalized.png")
     plt.show()
     print("Descriptor observed:", stats)
-

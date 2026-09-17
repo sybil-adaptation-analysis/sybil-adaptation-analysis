@@ -11,6 +11,7 @@ from balance_verification import (
     DEFAULT_CAL,
     verify_balance,
 )
+from correlation_analysis import analyse_correlations
 from debug_propensity import debug_propensity_model
 
 from visualize_balance import plot_love_plot
@@ -22,6 +23,7 @@ from visualize_control_group_reusage_count import plot_control_reuse
 from export_controls import export_control_groups
 
 # from propensity_covariates_matching import match_propensity
+
 
 DB_PATH = "../tor_2023_joined.sqlite"
 TABLE = "joined_dataset"
@@ -49,6 +51,14 @@ def main():
     # leakage_check.py
     # STEP 5: automatic leakage detection.
     feat_cols, leak = remove_leaky_features(f)
+
+    # correlation_analysis.py
+    # STEP 5.1: inspect relationships between covariates.
+    corr, correlation_pairs = analyse_correlations(
+        f,
+        feat_cols,
+        threshold=0.7,
+    )
 
     # scale_features.py
     # STEP 6: fill missing values and scale.

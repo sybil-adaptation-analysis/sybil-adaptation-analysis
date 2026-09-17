@@ -35,6 +35,11 @@ def drop_unused_columns(df):
         # "ipv6_policy_rules",
     ]
 
-    cols_to_drop = id_cols + todos
+    bad_cols = [
+        "log_bandwidth_burst",
+        "log_bandwidth_avg",
+    ]
+
+    cols_to_drop = id_cols + todos + bad_cols
 
     return df.drop(columns=[c for c in cols_to_drop if c in df.columns])

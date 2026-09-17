@@ -25,22 +25,13 @@ for table in tables:
 
     headers = ["cid", "name", "type", "notnull", "default", "pk"]
 
-    data = [headers] + [
-        [str(x) if x is not None else "" for x in row]
-        for row in rows
-    ]
+    data = [headers] + [[str(x) if x is not None else "" for x in row] for row in rows]
 
-    widths = [
-        max(len(row[i]) for row in data)
-        for i in range(len(headers))
-    ]
+    widths = [max(len(row[i]) for row in data) for i in range(len(headers))]
 
     # Print aligned columns, cause .col mode is limited to sqlite cli :,(
     for n, row in enumerate(data):
-        print("  ".join(
-            value.ljust(widths[i])
-            for i, value in enumerate(row)
-        ))
+        print("  ".join(value.ljust(widths[i]) for i, value in enumerate(row)))
 
         if n == 0:
             print("  ".join("-" * width for width in widths))

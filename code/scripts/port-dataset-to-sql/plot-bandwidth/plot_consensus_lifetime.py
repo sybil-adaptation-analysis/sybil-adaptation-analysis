@@ -6,9 +6,9 @@ from normalizer import (
     summarise_trajectories,
 )
 
-
 # measured consensus bandwidth over the observed lifetime of rejected relays
 # with 5 or more observations
+
 
 def plot_consensus_lifetime(df):
     trajectories, stats = normalise_trajectories(

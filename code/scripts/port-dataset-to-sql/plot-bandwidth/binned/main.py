@@ -8,8 +8,8 @@ from plot_descriptor_observed_binned import (
     plot_descriptor_observed_binned,
 )
 
-
 DB_PATH = "../../tor_network.sqlite"
+
 
 def main():
 
