@@ -1,0 +1,46 @@
+the big question: if those propensities can be smoothed
+-> is there leakage in rejected status in features i have or is it just that big of a gap
+
+look at this observed feature in the past 1 month / 1 week before. specifically bandwidth
+is this observed bandwidth feature also low in th epast or bc it was measured close to rejection.
+if low close to rejection -> predictive.
+1. so pass previous months. Create plot with measurements  for the different bandwidth in the past.
+
+
+create correlation or multimeasurements between features to see which are coupled or predictive.
+in our case stable and fast
+
+uptime maybe try with and w/out
+
+if this gap translates to full 2018 - 2026 dataset->clear pref for traffic 443, maybe benign nodes dont need that really
+443 to be further investigated
+
+
+acknolege discreptancy: benign nodes have more far rules than malicious.
+there is something there that's worthhiglighting
+
+are there features that coud  have existed bfore node rejected
+
+
+stlil some leakage about rejected status or if actually a gap between benign and rejected
+od observed feat leak actual status / if other feature derive the status
+
+pref for 443 (who owns the infrastructure is it the asn the node owner?)
+
+if remove all features derived from rejected status -> claim cleaned up leakage
+
+anthing that remains: just means that they are so differenet
+maybe then find other features in config and stuff
+
+
+add consensus bandwidth 
+
+check consenus bandswidth and see if see bc 0 mean that it's dropped in the next one
+
+
+it's al about correlation.
+which features are correlated with which, if high correlation either keep one or drop all correlates
+how to find correlates, test for colinarity, in pandas correlation test. might miss linearity,
+just remove one feaure keep others and on other classify or model regresser try apx removed feature: if high predic score then removed feature is easy to predict form the rest. 
+remove one, try predict from rest the removed one, if high remove it cause redundant.
+
