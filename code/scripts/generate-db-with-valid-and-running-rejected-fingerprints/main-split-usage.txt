@@ -1,0 +1,14 @@
+python3 main.py \
+    --phase descriptors \
+    --descriptors server-descriptors/ \
+    --output tor_2018_2026.sqlite
+
+
+rm -rf server-descriptors/
+
+
+python3 main.py \
+    --phase finish \
+    --consensuses consensuses/ \
+    --rejected rejected-fingerprints/all-rejected-fingerprints.json \
+    --output tor_2018_2026.sqlite

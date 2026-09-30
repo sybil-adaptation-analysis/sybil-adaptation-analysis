@@ -76,7 +76,7 @@ def analyse_correlations(f, feat_cols, threshold=0.7):
 
     plt.tight_layout()
     plt.savefig(
-        "plots/covariate_correlation_matrix.jpg",
+        "plots/covariate_correlation_matrix.pdf",
         dpi=300,
     )
     plt.show()

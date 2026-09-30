@@ -2,35 +2,36 @@ import numpy as np
 import pandas as pd
 import json
 
-PLATFORMS = ["Linux", "FreeBSD", "OpenBSD", "Windows"]
+PLATFORMS = ["Linux", "FreeBSD", "OpenBSD"]  # "Windows" is constant
 
 PLATFORM_PATTERN = r"^Tor\s+\d+\.(\d+)\.\d+\.\S+\s+on\s+(.+)$"
 
 BOOL_COLS = [
-    "allow_single_hop_exits",
+    #"allow_single_hop_exits",
     "hidden_service_dir",
     "hibernating",
     "caches_extra_info",
-    "tunnelled_dir_server",
+    #"tunnelled_dir_server",
 ]
 
 BANDWIDTH_COLS = [
-    "bandwidth_avg",
-    "bandwidth_burst",
+    #"bandwidth_avg",
+    #"bandwidth_burst",
     "bandwidth_observed",
 ]
 
 PROTOCOL_COLS = [
-    "Link",
+    #"Link",
+    #"Circuit", # only there due to old descriptors with this protocol.
     "LinkAuth",
     "Relay",
-    "DirCache",
-    "HSDir",
+    #"DirCache",
+    #"HSDir",
     "HSIntro",
     "HSRend",
     "Desc",
-    "Microdesc",
-    "Cons",
+    #"Microdesc", high corr
+    #"Cons", high corr
     "Padding",
     "FlowCtrl",
     "Conflux",
@@ -62,12 +63,28 @@ def add_protocol_features(df, f):
 
         protocols = value.split()
 
-        # old protocol format
-        if protocols[0] == "protocols":
-            # consistent across all old protocols
-            f.loc[idx, "proto_Link"] = 2
-            f.loc[idx, "proto_Circuit"] = 1
+        # old protocol format, e.g.:
+        # "Link 1 2 Circuit 1"
+        if "=" not in value:
+            i = 0
+
+            while i < len(protocols):
+                name = protocols[i]
+                i += 1
+
+                versions = []
+
+                while i < len(protocols) and protocols[i].isdigit():
+                    versions.append(int(protocols[i]))
+                    i += 1
+
+                column = "proto_" + name
+
+                if column in f.columns and versions:
+                    f.loc[idx, column] = max(versions)
+
             continue
+
 
         # new protocol format
         for protocol in protocols:
@@ -141,7 +158,7 @@ def build_features(df):
     # - exit_policy_rule_has_accept
     # - exit_policy_rules
     # - has action = 1 (accepts)
-    f["exit_policy_rule_has_accept"] = df["exit_policy_rules"].apply(has_accept_rule)
+    # f["exit_policy_rule_has_accept"] = df["exit_policy_rules"].apply(has_accept_rule) # has strong correlation
     # TODO: could derive:
     # - exit_policy_rule_count
 
@@ -162,7 +179,7 @@ def build_features(df):
 
     # - ipv6_policy_rules
     # - does it have one (is it not 'NaN')
-    f["has_ipv6_policy_rule"] = (df["ipv6_policy_rules"] != "NaN").astype(int)
+    # f["has_ipv6_policy_rule"] = (df["ipv6_policy_rules"] != "NaN").astype(int) # this is a constant feature
 
     # TODO:
     # - IPv4 address

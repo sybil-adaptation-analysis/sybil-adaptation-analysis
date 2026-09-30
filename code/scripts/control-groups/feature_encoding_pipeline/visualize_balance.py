@@ -57,5 +57,5 @@ def plot_love_plot(bal, cal):
     ax.invert_yaxis()
 
     plt.tight_layout()
-    plt.savefig("plots/loveplot.jpg")
+    plt.savefig("plots/loveplot.pdf")
     plt.show()

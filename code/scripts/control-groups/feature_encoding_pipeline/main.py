@@ -25,11 +25,13 @@ from export_controls import export_control_groups
 # from propensity_covariates_matching import match_propensity
 
 
-DB_PATH = "../tor_2023_joined.sqlite"
+DB_PATH = "../tor_2018_2026_joined.sqlite"
 TABLE = "joined_dataset"
-OUTPUT_CSV = "control_groups.csv"
+OUTPUT_CSV = "control_groups_2018-2026.csv"
 
-K = 10
+# K = 10 is too much, reduce to 5
+# K = 10
+K = 5
 INITIAL_THRESHOLD = 0.2
 
 

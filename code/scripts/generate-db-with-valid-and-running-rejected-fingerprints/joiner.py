@@ -6,7 +6,7 @@ import pandas as pd
 # LOAD DATABASE #
 # ============= #
 
-db_path = "tor_2023_valid_running.db"
+db_path = "tor_2018_2026.sqlite"
 
 conn = sqlite3.connect(db_path)
 
@@ -165,7 +165,7 @@ df["ipv6_policy_rules"] = df["ipv6_policy_rules"].apply(
 # SAVE JOINED DATASET
 # ============================================================
 
-output_db = "tor_2023_joined.sqlite"
+output_db = "tor_2018_2026_joined.sqlite"
 
 conn = sqlite3.connect(output_db)
 

@@ -38,7 +38,7 @@ def plot_match_distances(matches, threshold):
     axes[1].legend()
 
     plt.tight_layout()
-    plt.savefig("plots/match_distances.jpg")
+    plt.savefig("plots/match_distances.pdf")
     plt.show()
 
     print(matches["ps_distance"].describe().round(4))

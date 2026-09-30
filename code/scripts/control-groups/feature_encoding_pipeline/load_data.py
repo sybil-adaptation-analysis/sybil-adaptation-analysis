@@ -8,7 +8,7 @@ DEFAULT_TABLE = "joined_dataset"
 def load_data(db_path=DEFAULT_DB_PATH, table=DEFAULT_TABLE):
     with sqlite3.connect(db_path) as conn:
         # df = pd.read_sql(f"SELECT * FROM {table}", conn)
-        df = pd.read_sql(f"SELECT * FROM {table} where period_year = 2023", conn)
+        df = pd.read_sql(f"SELECT * FROM {table} where period_year >= 2020", conn)
 
     print("read successful")
 
@@ -36,10 +36,15 @@ def drop_unused_columns(df):
     ]
 
     bad_cols = [
-        "log_bandwidth_burst",
-        "log_bandwidth_avg",
+        "bandwidth_burst",
+        "bandwidth_avg",
+        "allow_single_hop_exits" # bad in love plot
     ]
 
-    cols_to_drop = id_cols + todos + bad_cols
+    # TODO: populate these features
+    high_correlates = ["tunnelled_dir_server", "flag_bad_exit"]
+    constants = ["os_Windows", "flag_valid", "flag_running", "flag_no_ed_consensus"]
+
+    cols_to_drop = id_cols + todos + bad_cols + high_correlates + constants
 
     return df.drop(columns=[c for c in cols_to_drop if c in df.columns])

@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 
 from config import (
-    YEAR,
-    START_TS,
-    END_TS,
+    #YEAR,
+    #START_TS,
+    #END_TS,
     FLAG_COLUMNS,
 )
 
@@ -51,10 +51,19 @@ def import_descriptors(conn, root):
         if digest is None:
             continue
 
-        result = parse_descriptor(
-            path,
-            digest,
-        )
+        try:
+            result = parse_descriptor(
+                path,
+                digest,
+            )
+        except Exception as e:
+            with open("descriptor_errors.log", "a") as log:
+                log.write(
+                    f"{path}\t{type(e).__name__}\t{e}\n"
+                )
+
+            print(f"[WARNING] Skipping malformed descriptor: {path}")
+            continue
 
         if result is None:
             continue
@@ -62,8 +71,8 @@ def import_descriptors(conn, root):
         descriptor, exit_rules, ipv6_rules = result
 
         # remove this when working with full dataset
-        if not (START_TS <= descriptor["published"] < END_TS):
-            continue
+        #if not (START_TS <= descriptor["published"] < END_TS):
+            #continue
 
         cur = conn.execute(
             """
@@ -206,13 +215,17 @@ def parse_descriptor(path, digest):
             line = line.strip()
 
             if line.startswith("router "):
-
                 p = line.split()
 
-                state["ipv4_address"] = p[2]
-                state["or_port"] = int(p[3])
-                state["socks_port"] = int(p[4])
-                state["dir_port"] = int(p[5])
+                try:
+                    state["ipv4_address"] = p[2]
+                    state["or_port"] = int(p[3])
+                    state["socks_port"] = int(p[4])
+                    state["dir_port"] = int(p[5])
+                except (ValueError, IndexError) as e:
+                    raise ValueError(
+                        f"Malformed router line in {path}: {line!r}"
+                    ) from e
 
             elif line.startswith("fingerprint "):
 
@@ -234,8 +247,9 @@ def parse_descriptor(path, digest):
                 state["platform"] = line.removeprefix("platform ")
 
             elif line.startswith("proto "):
-
                 state["protocols"] = line.removeprefix("proto ")
+            elif line.startswith("protocols "): # for old proto parsing
+                state["protocols"] = line.removeprefix("protocols ")
 
             elif line.startswith("uptime "):
 
@@ -329,12 +343,30 @@ def parse_descriptor(path, digest):
 
 
 def import_consensuses(conn, root):
+    # fix this to also behave like desriptors. Commit every 1000 and fail safe.
+    count = 0
 
     for path in files_in(root):
-        parse_consensus(
-            conn,
-            path,
-        )
+        try:
+            parse_consensus(
+                conn,
+                path,
+            )
+
+        except Exception as e:
+            with open("consensus_errors.log", "a") as log:
+                log.write(
+                    f"{path}\t{type(e).__name__}\t{e}\n"
+                )
+
+            print(f"[WARNING] Skipping malformed consensus: {path}")
+            continue
+
+        count += 1
+
+        if count % 100 == 0:
+            conn.commit()
+            print(f"{count:,} consensus files processed")
 
     conn.commit()
 
@@ -361,8 +393,8 @@ def parse_consensus(conn, path):
                 consensus_time = parse_datetime(p[1], p[2])
 
                 # remove this when working with full dataset
-                if not (START_TS <= consensus_time < END_TS):
-                    return
+                #if not (START_TS <= consensus_time < END_TS):
+                    #return
 
             elif line.startswith("r "):
                 if relay:
