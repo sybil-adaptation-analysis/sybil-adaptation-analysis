@@ -1,0 +1,37 @@
+Largest logistic-regression coefficients:
+or_443                  1.104
+flag_fast              -0.822
+flag_v2_dir             0.696
+tunnelled_dir_server    0.678
+or_9001                 0.568
+os_FreeBSD             -0.528
+flag_stable            -0.478
+proto_Conflux          -0.407
+os_OpenBSD             -0.265
+flag_stale_desc        -0.250
+log_bandwidth_avg       0.243
+flag_authority         -0.185
+flag_bad_exit          -0.183
+proto_Relay            -0.177
+proto_FlowCtrl         -0.177
+Name: coefficient, dtype: float64
+
+Positive = pushes prediction toward rejected; negative = pushes prediction toward benign.
+
+Largest raw feature-mean differences:
+label                       benign_mean rejected_mean       gap
+log_bandwidth_observed        15.144349      8.360542  6.783807
+log_uptime                    12.099648      9.435659  2.663989
+log_bandwidth_avg             18.362684     19.175619  0.812935
+flag_fast                      0.901753      0.232684  0.669069
+flag_stable                    0.817255      0.233766  0.583488
+log_bandwidth_burst           18.800359     19.339545  0.539186
+proto_Relay                    3.962154      3.453463  0.508691
+proto_FlowCtrl                 1.962154      1.453463  0.508691
+or_443                         0.290449      0.727273  0.436823
+flag_guard                      0.48817      0.135281  0.352888
+flag_hs_dir                    0.464332      0.123377  0.340956
+exit_policy_rule_has_accept    0.284764      0.075758  0.209007
+flag_exit                      0.270421      0.069264  0.201157
+proto_Conflux                  0.285823      0.085498  0.200325
+flag_v2_dir                    0.825922      0.997835  0.171914

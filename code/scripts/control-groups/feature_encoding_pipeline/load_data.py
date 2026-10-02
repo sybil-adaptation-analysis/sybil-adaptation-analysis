@@ -8,7 +8,7 @@ DEFAULT_TABLE = "joined_dataset"
 def load_data(db_path=DEFAULT_DB_PATH, table=DEFAULT_TABLE):
     with sqlite3.connect(db_path) as conn:
         # df = pd.read_sql(f"SELECT * FROM {table}", conn)
-        df = pd.read_sql(f"SELECT * FROM {table} where period_year >= 2020", conn)
+        df = pd.read_sql(f"SELECT * FROM {table} where period_year >= 2021", conn)
 
     print("read successful")
 
