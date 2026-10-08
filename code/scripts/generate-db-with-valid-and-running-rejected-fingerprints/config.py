@@ -1,11 +1,11 @@
 from datetime import datetime, timezone
 
 # remove years when working with full data set
-#YEAR = 2023
+# YEAR = 2023
 
-#START_TS = int(datetime(YEAR, 1, 1, tzinfo=timezone.utc).timestamp())
+# START_TS = int(datetime(YEAR, 1, 1, tzinfo=timezone.utc).timestamp())
 
-#END_TS = int(datetime(YEAR + 1, 1, 1, tzinfo=timezone.utc).timestamp())
+# END_TS = int(datetime(YEAR + 1, 1, 1, tzinfo=timezone.utc).timestamp())
 
 
 FLAG_COLUMNS = {

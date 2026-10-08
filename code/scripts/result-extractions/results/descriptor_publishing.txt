@@ -1,0 +1,77 @@
+DESCRIPTOR PUBLISHING RATE ANALYSIS
+===================================
+
+Duplicate descriptor publications are removed using (fingerprint, published, digest).
+Intervals are calculated between consecutive descriptor publications within each matched month.
+
+DESCRIPTOR_COUNT
+----------------
+          count    mean  median     std  min   max
+label                                             
+benign    69468 41.5241 42.0000 61.1280    1  5209
+rejected   9932 64.8798 42.0000 59.5790    1   765
+
+DESCRIPTORS_PER_ACTIVE_DAY
+--------------------------
+          count   mean  median    std    min      max
+label                                                
+benign    69468 1.8051  1.3871 2.0599 1.0000 168.0323
+rejected   9932 3.4924  1.6333 2.6152 1.0000  24.6774
+
+MEAN_INTERVAL_HOURS
+-------------------
+          count    mean  median     std    min      max
+label                                                  
+benign    65178 16.7665 17.3432 16.8258 0.0003 740.9833
+rejected   9853 11.2363 13.6413  7.2730 0.0547 149.8644
+
+MEDIAN_INTERVAL_HOURS
+---------------------
+          count    mean  median     std    min      max
+label                                                  
+benign    65178 16.4443 18.0006 15.6255 0.0003 740.9833
+rejected   9853 10.9539 18.0003  7.3619 0.0547  24.2131
+
+INTERVAL_STD_HOURS
+------------------
+          count   mean  median     std    min      max
+label                                                 
+benign    65178 5.8105  2.8181 16.5710 0.0000 367.0083
+rejected   9853 3.8658  2.5171  8.3222 0.0000 233.6634
+
+SHORT_INTERVAL_LT_1H_PCT
+------------------------
+          count   mean  median     std    min      max
+label                                                 
+benign    65178 2.3738  0.0000 10.8493 0.0000 100.0000
+rejected   9853 1.2936  0.0000  5.1410 0.0000 100.0000
+
+SHORT_INTERVAL_LT_2H_PCT
+------------------------
+          count   mean  median     std    min      max
+label                                                 
+benign    65178 3.4524  0.0000 12.4093 0.0000 100.0000
+rejected   9853 2.5938  0.0000  7.7453 0.0000 100.0000
+
+YEARLY SUMMARY
+--------------
+               descriptor_count  descriptors_per_active_day  mean_interval_hours  median_interval_hours  interval_std_hours  short_interval_lt_1h_pct  short_interval_lt_2h_pct
+year label                                                                                                                                                                     
+2018 benign             42.0000                      1.4194              17.1336                18.0003              3.5940                    0.0000                    0.0000
+     rejected           42.0000                      1.4000              17.2230                18.0003              3.5514                    0.0000                    0.0000
+2019 benign             41.0000                      1.3667              17.5328                18.0006              2.6118                    0.0000                    0.0000
+     rejected           42.0000                      1.3571              17.6927                18.0006              1.9251                    0.0000                    0.0000
+2020 benign             42.0000                      1.3871              17.2591                18.0006              3.1776                    0.0000                    0.0000
+     rejected           42.0000                      1.3750              17.4518                18.0006              2.5810                    0.0000                    0.0000
+2021 benign             41.0000                      1.3871              17.3387                18.0006              2.8318                    0.0000                    0.0000
+     rejected           42.0000                      1.3871              17.3944                18.0006              2.4955                    0.0000                    0.0000
+2022 benign             39.0000                      1.4000              16.6873                18.0006              3.5653                    0.0000                    0.0000
+     rejected           91.0000                      6.8500               3.3413                 3.0333              1.8182                    0.0000                    2.0270
+2023 benign             41.0000                      1.3871              17.3104                18.0006              2.8222                    0.0000                    0.0000
+     rejected           30.0000                      4.8000               4.3511                 3.0333              2.8645                    0.0000                    2.4641
+2024 benign             42.0000                      1.3793              17.4364                18.0017              2.5987                    0.0000                    0.0000
+     rejected           42.0000                      1.4000              17.2284                18.0011              3.1756                    0.0000                    0.0000
+2025 benign             42.0000                      1.3704              17.4523                18.0006              2.5971                    0.0000                    0.0000
+     rejected           45.0000                      6.0000               3.6078                 3.0333              2.1563                    0.0000                    1.0526
+2026 benign             38.0000                      1.3846              17.3534                18.0006              2.5170                    0.0000                    0.0000
+     rejected           46.0000                      3.5806               5.5497                 3.0333              6.1766                    0.0000                    2.8595

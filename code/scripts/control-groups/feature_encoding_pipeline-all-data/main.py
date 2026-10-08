@@ -29,7 +29,7 @@ DB_PATH = "../tor_2018_2026_joined.sqlite"
 TABLE = "joined_dataset"
 OUTPUT_CSV = "control_groups_2018-2026.csv"
 
-# K = 10 is too much, reduce to 5, or 7 
+# K = 10 is too much, reduce to 5, or 7
 # K = 10
 K = 7
 INITIAL_THRESHOLD = 0.2
@@ -161,11 +161,11 @@ def main():
 
     # export_controls.py
     # STEP 11: export control groups.
-   # out = export_control_groups(
-   #     matches_final,
-   #     fp_map,
-   #     output_path=OUTPUT_CSV,
-   # )
+    out = export_control_groups(
+        matches_final,
+        fp_map,
+        output_path=OUTPUT_CSV,
+    )
 
     return {
         "features": f,

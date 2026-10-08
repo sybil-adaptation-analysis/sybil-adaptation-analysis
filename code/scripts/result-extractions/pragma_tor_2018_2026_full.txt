@@ -1,0 +1,74 @@
+
+=== consensus_states ===
+cid  name                  type     notnull  default  pk
+---  --------------------  -------  -------  -------  --
+0    digest                TEXT     0                 0 
+1    fingerprint           TEXT     0                 0 
+2    consensus_time        INTEGER  0                 0 
+3    flag_authority        INTEGER  0        0        0 
+4    flag_bad_exit         INTEGER  0        0        0 
+5    flag_exit             INTEGER  0        0        0 
+6    flag_fast             INTEGER  0        0        0 
+7    flag_guard            INTEGER  0        0        0 
+8    flag_hs_dir           INTEGER  0        0        0 
+9    flag_middle_only      INTEGER  0        0        0 
+10   flag_no_ed_consensus  INTEGER  0        0        0 
+11   flag_stable           INTEGER  0        0        0 
+12   flag_stale_desc       INTEGER  0        0        0 
+13   flag_running          INTEGER  0        0        0 
+14   flag_valid            INTEGER  0        0        0 
+15   flag_v2_dir           INTEGER  0        0        0 
+
+=== descriptor_exit_policy_rules ===
+cid  name           type     notnull  default  pk
+---  -------------  -------  -------  -------  --
+0    descriptor_id  INTEGER  0                 0 
+1    fingerprint    TEXT     0                 0 
+2    rule_order     INTEGER  0                 0 
+3    action         INTEGER  0                 0 
+4    address_spec   TEXT     0                 0 
+5    port_start     INTEGER  0                 0 
+6    port_end       INTEGER  0                 0 
+
+=== descriptor_ipv6_policy_rules ===
+cid  name           type     notnull  default  pk
+---  -------------  -------  -------  -------  --
+0    descriptor_id  INTEGER  0                 0 
+1    fingerprint    TEXT     0                 0 
+2    action         INTEGER  0                 0 
+3    port_start     INTEGER  0                 0 
+4    port_end       INTEGER  0                 0 
+
+=== rejected_fingerprints ===
+cid  name         type     notnull  default  pk
+---  -----------  -------  -------  -------  --
+0    id           INTEGER  0                 1 
+1    fingerprint  TEXT     0                 0 
+2    year         INTEGER  0                 0 
+3    month        INTEGER  0                 0 
+
+=== server_descriptors ===
+cid  name                    type     notnull  default  pk
+---  ----------------------  -------  -------  -------  --
+0    id                      INTEGER  0                 1 
+1    digest                  TEXT     1                 0 
+2    fingerprint             TEXT     1                 0 
+3    ipv4_address            TEXT     0                 0 
+4    or_port                 INTEGER  0                 0 
+5    socks_port              INTEGER  0                 0 
+6    dir_port                INTEGER  0                 0 
+7    platform                TEXT     0                 0 
+8    protocols               TEXT     0                 0 
+9    published               INTEGER  1                 0 
+10   uptime                  INTEGER  0                 0 
+11   bandwidth_avg           INTEGER  0                 0 
+12   bandwidth_burst         INTEGER  0                 0 
+13   bandwidth_observed      INTEGER  0                 0 
+14   or_address              TEXT     0                 0 
+15   or_address_port         INTEGER  0                 0 
+16   allow_single_hop_exits  INTEGER  0                 0 
+17   hidden_service_dir      INTEGER  0                 0 
+18   hibernating             INTEGER  0                 0 
+19   caches_extra_info       INTEGER  0                 0 
+20   tunnelled_dir_server    INTEGER  0                 0 
+21   source_descriptor_file  TEXT     1                 0 

@@ -1,0 +1,142 @@
+ROLE AND CONSENSUS FLAG ANALYSIS
+================================
+
+Middle     = Guard=0, Exit=0
+Guard      = Guard=1, Exit=0
+Exit       = Guard=0, Exit=1
+Guard+Exit = Guard=1, Exit=1
+
+Role and flag fractions use only consensuses where the relay was observed.
+Role transitions use only consecutive consensuses exactly 3600 seconds apart.
+
+OBSERVATIONS
+------------
+          count        mean  median         std  min  max
+label                                                    
+benign    69466  514.743141   702.0  283.829317    1  744
+rejected   9932  368.800544   288.0  314.092955    1  744
+
+ROLE OCCUPANCY (%)
+------------------
+            benign  rejected
+role                        
+Middle      48.731    50.998
+Guard       24.414    27.903
+Exit        11.795    13.623
+Guard+Exit  15.059     7.477
+
+DOMINANT ROLE (%)
+-----------------
+label            benign  rejected
+dominant_role                    
+Exit             11.575    13.482
+Exit|Guard+Exit   0.013     0.000
+Exit|Middle       0.010     0.000
+Guard            24.576    28.262
+Guard+Exit       15.285     7.511
+Guard|Middle      0.004     0.010
+Middle           48.536    50.735
+
+ROLE CONSISTENCY
+----------------
+          count     mean   median      std      min      max
+label                                                       
+benign    69466 0.963239 1.000000 0.104333 0.373377 1.000000
+rejected   9932 0.967061 1.000000 0.100879 0.448692 1.000000
+
+STAYED EXCLUSIVELY IN ONE ROLE (%)
+----------------------------------
+                 benign  rejected
+role                             
+Any single role  84.015    86.911
+Middle           44.217    47.211
+Guard            19.339    23.087
+Exit              8.960    11.337
+Guard+Exit       11.499     5.276
+
+ROLE TRANSITION RATE
+--------------------
+          count     mean   median      std      min      max
+label                                                       
+benign    66732 0.000966 0.000000 0.009259 0.000000 1.000000
+rejected   9891 0.000662 0.000000 0.003057 0.000000 0.069252
+
+ROLE TRANSITION TYPES
+---------------------
+        transition    label  count  percentage
+  Exit->Guard+Exit   benign   5754      17.433
+  Exit->Guard+Exit rejected    524      14.802
+      Exit->Middle   benign    172       0.521
+      Exit->Middle rejected     34       0.960
+  Guard+Exit->Exit   benign   2888       8.750
+  Guard+Exit->Exit rejected    230       6.497
+ Guard+Exit->Guard   benign     54       0.164
+ Guard+Exit->Guard rejected      0       0.000
+Guard+Exit->Middle   benign      0       0.000
+Guard+Exit->Middle rejected      1       0.028
+       Guard->Exit   benign      1       0.003
+       Guard->Exit rejected      0       0.000
+ Guard->Guard+Exit   benign     38       0.115
+ Guard->Guard+Exit rejected     14       0.395
+     Guard->Middle   benign   9849      29.840
+     Guard->Middle rejected   1088      30.734
+      Middle->Exit   benign    328       0.994
+      Middle->Exit rejected     29       0.819
+     Middle->Guard   benign  13920      42.174
+     Middle->Guard rejected   1608      45.424
+Middle->Guard+Exit   benign      2       0.006
+Middle->Guard+Exit rejected     12       0.339
+
+FLAG PREVALENCE
+Mean fraction of observed consensuses carrying each flag (%)
+---------------------------------------------------
+                 benign  rejected  difference
+flag                                         
+v2_dir           83.832    87.216       3.384
+middle_only       0.006     0.179       0.173
+bad_exit          0.171     0.180       0.008
+no_ed_consensus   0.000     0.000       0.000
+running         100.000   100.000       0.000
+valid           100.000   100.000       0.000
+authority         0.006     0.000      -0.006
+stale_desc        0.221     0.146      -0.075
+guard            39.473    35.379      -4.094
+hs_dir           40.838    36.089      -4.748
+exit             26.854    21.100      -5.755
+fast             74.178    60.467     -13.712
+stable           67.891    51.683     -16.208
+
+RELAYS THAT EVER RECEIVED EACH FLAG (%)
+Difference = rejected - benign percentage points
+--------------------------------------------------
+                 benign  rejected  difference
+flag                                         
+v2_dir           84.220    87.545       3.326
+middle_only       0.012     0.292       0.280
+bad_exit          0.220     0.292       0.072
+no_ed_consensus   0.000     0.000       0.000
+running         100.000   100.000       0.000
+valid           100.000   100.000       0.000
+authority         0.006     0.000      -0.006
+stale_desc       19.634    14.468      -5.166
+guard            46.420    41.251      -5.169
+exit             27.107    21.466      -5.641
+hs_dir           55.495    46.355      -9.140
+fast             79.109    66.150     -12.959
+stable           75.584    60.099     -15.485
+
+FLAG RICHNESS
+-------------
+Running and Valid excluded from flag count.
+
+          count     mean   median      std      min      max
+label                                                       
+benign    69466 3.334700 3.450134 1.739961 0.000000 7.170455
+rejected   9932 2.924377 2.047906 1.768111 0.000000 6.060484
+
+FLAG PROFILE STABILITY
+----------------------
+          mean_distinct_configurations  median_distinct_configurations  mean_dominant_configuration_fraction  median_dominant_configuration_fraction
+label                                                                                                                                               
+benign                        2.156710                        2.000000                              0.840767                                0.920981
+rejected                      1.965163                        2.000000                              0.867938                                0.998643

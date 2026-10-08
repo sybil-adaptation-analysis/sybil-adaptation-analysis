@@ -38,7 +38,7 @@ def drop_unused_columns(df):
     bad_cols = [
         "bandwidth_burst",
         "bandwidth_avg",
-        "allow_single_hop_exits" # bad in love plot
+        "allow_single_hop_exits",  # bad in love plot
     ]
 
     # TODO: populate these features

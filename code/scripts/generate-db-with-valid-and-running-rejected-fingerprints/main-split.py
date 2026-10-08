@@ -62,15 +62,10 @@ def main():
     if args.phase == "descriptors":
 
         if output.exists():
-            raise FileExistsError(
-                f"{output} already exists"
-            )
+            raise FileExistsError(f"{output} already exists")
 
         if not args.descriptors:
-            raise ValueError(
-                "--descriptors is required "
-                "for the descriptors phase"
-            )
+            raise ValueError("--descriptors is required " "for the descriptors phase")
 
         conn = sqlite3.connect(output)
 
@@ -100,17 +95,10 @@ def main():
                 """).fetchone()[0]
 
             print("\nDescriptor import complete.")
-            print(
-                f"Staging descriptors: {count:,}"
-            )
-            print(
-                f"Fingerprints: {fps:,}"
-            )
+            print(f"Staging descriptors: {count:,}")
+            print(f"Fingerprints: {fps:,}")
 
-            print(
-                "\nThe source descriptor files can "
-                "now be removed."
-            )
+            print("\nThe source descriptor files can " "now be removed.")
 
         finally:
             conn.close()
@@ -124,21 +112,14 @@ def main():
 
         if not output.exists():
             raise FileNotFoundError(
-                f"{output} does not exist. "
-                "Run the descriptors phase first."
+                f"{output} does not exist. " "Run the descriptors phase first."
             )
 
         if not args.consensuses:
-            raise ValueError(
-                "--consensuses is required "
-                "for the finish phase"
-            )
+            raise ValueError("--consensuses is required " "for the finish phase")
 
         if not args.rejected:
-            raise ValueError(
-                "--rejected is required "
-                "for the finish phase"
-            )
+            raise ValueError("--rejected is required " "for the finish phase")
 
         conn = sqlite3.connect(output)
 
@@ -157,10 +138,7 @@ def main():
                     "Descriptor import was not completed."
                 )
 
-            print(
-                f"\nFound {descriptor_count:,} "
-                "staging descriptors."
-            )
+            print(f"\nFound {descriptor_count:,} " "staging descriptors.")
 
             print("\nImporting consensuses...")
 
@@ -169,9 +147,7 @@ def main():
                 args.consensuses,
             )
 
-            print(
-                "\nImporting rejected fingerprints..."
-            )
+            print("\nImporting rejected fingerprints...")
 
             import_rejected(
                 conn,
@@ -200,13 +176,9 @@ def main():
                 FROM server_descriptors
                 """).fetchone()[0]
 
-            print(
-                f"Descriptors: {count:,}"
-            )
+            print(f"Descriptors: {count:,}")
 
-            print(
-                f"Fingerprints: {fps:,}"
-            )
+            print(f"Fingerprints: {fps:,}")
 
         finally:
             conn.close()

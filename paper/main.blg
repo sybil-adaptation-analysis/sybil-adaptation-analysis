@@ -1,53 +1,59 @@
-This is BibTeX, Version 0.99d (TeX Live 2023)
+This is BibTeX, Version 0.99d (TeX Live 2025/dev/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
-A level-1 auxiliary file: chapter/1_Einleitung.aux
-A level-1 auxiliary file: chapter/2_Grundlagen.aux
-A level-1 auxiliary file: chapter/3_Methodik.aux
-A level-1 auxiliary file: chapter/4_Hauptteil.aux
-A level-1 auxiliary file: chapter/5_Validierung.aux
-A level-1 auxiliary file: chapter/6_Fazit_und_Ausblick.aux
+A level-1 auxiliary file: chapter/introduction.aux
+A level-1 auxiliary file: chapter/related-work.aux
+A level-1 auxiliary file: chapter/background.aux
+A level-1 auxiliary file: chapter/setup.aux
+A level-1 auxiliary file: chapter/processing-steps.aux
+A level-1 auxiliary file: chapter/conversion-to-control-groups.aux
+A level-1 auxiliary file: chapter/results.aux
+A level-1 auxiliary file: chapter/stats.aux
+A level-1 auxiliary file: chapter/discussion.aux
+A level-1 auxiliary file: chapter/conclusion.aux
 The style file: ieeetr.bst
 A level-1 auxiliary file: chapter/Anhang.aux
+I found no \citation commands---while reading file main.aux
 Database file #1: literatur.bib
-You've used 11 entries,
+You've used 0 entries,
             1876 wiz_defined-function locations,
-            563 strings with 7415 characters,
-and the built_in function-call counts, 3622 in all, are:
-= -- 322
-> -- 203
+            488 strings with 3720 characters,
+and the built_in function-call counts, 20 in all, are:
+= -- 0
+> -- 0
 < -- 0
-+ -- 70
-- -- 59
-* -- 302
-:= -- 543
-add.period$ -- 15
-call.type$ -- 11
-change.case$ -- 11
++ -- 0
+- -- 0
+* -- 2
+:= -- 9
+add.period$ -- 0
+call.type$ -- 0
+change.case$ -- 0
 chr.to.int$ -- 0
-cite$ -- 11
-duplicate$ -- 179
-empty$ -- 310
-format.name$ -- 59
-if$ -- 853
+cite$ -- 0
+duplicate$ -- 0
+empty$ -- 1
+format.name$ -- 0
+if$ -- 1
 int.to.chr$ -- 0
-int.to.str$ -- 11
-missing$ -- 11
-newline$ -- 40
-num.names$ -- 17
-pop$ -- 37
+int.to.str$ -- 0
+missing$ -- 0
+newline$ -- 3
+num.names$ -- 0
+pop$ -- 0
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 122
+skip$ -- 1
 stack$ -- 0
-substring$ -- 191
-swap$ -- 74
+substring$ -- 0
+swap$ -- 0
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 0
 warning$ -- 0
-while$ -- 36
-width$ -- 13
-write$ -- 121
+while$ -- 0
+width$ -- 0
+write$ -- 2
+(There was 1 error message)

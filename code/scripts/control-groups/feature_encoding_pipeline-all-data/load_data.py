@@ -38,11 +38,14 @@ def drop_unused_columns(df):
     bad_cols = [
         "bandwidth_burst",
         "bandwidth_avg",
-        "allow_single_hop_exits" # bad in love plot
+        "allow_single_hop_exits",  # bad in love plot
     ]
 
     # TODO: populate these features
-    high_correlates = ["flag_v2_dir", "flag_bad_exit"] # "tunnelled_dir_server" correlates with flag_v2_dir
+    high_correlates = [
+        "flag_v2_dir",
+        "flag_bad_exit",
+    ]  # "tunnelled_dir_server" correlates with flag_v2_dir
     constants = ["os_Windows", "flag_valid", "flag_running", "flag_no_ed_consensus"]
 
     cols_to_drop = id_cols + todos + bad_cols + high_correlates + constants

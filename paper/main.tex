@@ -146,7 +146,7 @@ keepaspectratio]{resources/images/logo_tudo.png}%
 \pagestyle{ttt}
 \pagenumbering{Roman}
 \setcounter{page}{2}
-\input{chapter/0a_Summary}
+%\input{chapter/sample-chapters/0a_Summary}
 \addcontentsline{toc}{section}{Abstract (optional)}
 \thispagestyle{empty}
 \newpage
@@ -161,7 +161,7 @@ keepaspectratio]{resources/images/logo_tudo.png}%
 % Vorwort
 \phantomsection
 \markboth{Preface}{\nomname}
-\input{chapter/0b_Vorwort.tex}
+%\input{chapter/sample-chapters/0b_Vorwort.tex}
 \addcontentsline{toc}{section}{Preface (optional)}
 \thispagestyle{empty}
 \newpage
@@ -169,22 +169,34 @@ keepaspectratio]{resources/images/logo_tudo.png}%
 % Kapitel einfügen
 \pagenumbering{arabic}
 \thispagestyle{empty}
-\include{chapter/1_Einleitung}
+\include{chapter/introduction.tex}
 \thispagestyle{empty}
 \newpage
-\include{chapter/2_Grundlagen}
+\include{chapter/related-work.tex}
 \thispagestyle{empty}
 \newpage
-\include{chapter/3_Methodik}
+\include{chapter/background.tex}
 \thispagestyle{empty}
 \newpage
-\include{chapter/4_Hauptteil}
+\include{chapter/setup.tex}
 \thispagestyle{empty}
 \newpage
-\include{chapter/5_Validierung}
+\include{chapter/processing-steps.tex}
 \thispagestyle{empty}
 \newpage
-\include{chapter/6_Fazit_und_Ausblick}
+\include{chapter/conversion-to-control-groups.tex}
+\thispagestyle{empty}
+\newpage
+\include{chapter/results.tex}
+\thispagestyle{empty}
+\newpage
+\include{chapter/stats.tex}
+\thispagestyle{empty}
+\newpage
+\include{chapter/discussion.tex}
+\thispagestyle{empty}
+\newpage
+\include{chapter/conclusion.tex}
 \thispagestyle{empty}
 \newpage
 
@@ -217,7 +229,7 @@ keepaspectratio]{resources/images/logo_tudo.png}%
 \thispagestyle{empty}
 \section*{List of Abbreviations}
 \addcontentsline{toc}{section}{List of Abbreviations (optional)}
-\input{chapter/Abkuerzungen}
+%\input{chapter/sample-chapters/Abkuerzungen}
 \newpage
 
 % List of Symbols
@@ -245,7 +257,7 @@ keepaspectratio]{resources/images/logo_tudo.png}%
 \newpage
 
 \thispagestyle{empty}
-\include{chapter/Anhang}
+\include{chapter/appendix}
 \newpage
 
 % Eidesstattliche Versicherung

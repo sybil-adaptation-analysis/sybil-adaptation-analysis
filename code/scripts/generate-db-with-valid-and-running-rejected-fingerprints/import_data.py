@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 
 from config import (
-    #YEAR,
-    #START_TS,
-    #END_TS,
+    # YEAR,
+    # START_TS,
+    # END_TS,
     FLAG_COLUMNS,
 )
 
@@ -52,15 +52,15 @@ def import_descriptors(conn, root):
             continue
 
         try:
+            with open("current_descriptor.txt", "w") as f:
+                f.write(str(path))
             result = parse_descriptor(
                 path,
                 digest,
             )
         except Exception as e:
             with open("descriptor_errors.log", "a") as log:
-                log.write(
-                    f"{path}\t{type(e).__name__}\t{e}\n"
-                )
+                log.write(f"{path}\t{type(e).__name__}\t{e}\n")
 
             print(f"[WARNING] Skipping malformed descriptor: {path}")
             continue
@@ -71,8 +71,8 @@ def import_descriptors(conn, root):
         descriptor, exit_rules, ipv6_rules = result
 
         # remove this when working with full dataset
-        #if not (START_TS <= descriptor["published"] < END_TS):
-            #continue
+        # if not (START_TS <= descriptor["published"] < END_TS):
+        # continue
 
         cur = conn.execute(
             """
@@ -248,7 +248,7 @@ def parse_descriptor(path, digest):
 
             elif line.startswith("proto "):
                 state["protocols"] = line.removeprefix("proto ")
-            elif line.startswith("protocols "): # for old proto parsing
+            elif line.startswith("protocols "):  # for old proto parsing
                 state["protocols"] = line.removeprefix("protocols ")
 
             elif line.startswith("uptime "):
@@ -355,9 +355,7 @@ def import_consensuses(conn, root):
 
         except Exception as e:
             with open("consensus_errors.log", "a") as log:
-                log.write(
-                    f"{path}\t{type(e).__name__}\t{e}\n"
-                )
+                log.write(f"{path}\t{type(e).__name__}\t{e}\n")
 
             print(f"[WARNING] Skipping malformed consensus: {path}")
             continue
@@ -393,8 +391,8 @@ def parse_consensus(conn, path):
                 consensus_time = parse_datetime(p[1], p[2])
 
                 # remove this when working with full dataset
-                #if not (START_TS <= consensus_time < END_TS):
-                    #return
+                # if not (START_TS <= consensus_time < END_TS):
+                # return
 
             elif line.startswith("r "):
                 if relay:

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import json
 
-PLATFORMS = ["Linux", "FreeBSD", "OpenBSD", "Windows"] # is constant
+PLATFORMS = ["Linux", "FreeBSD", "OpenBSD", "Windows"]  # is constant
 
 PLATFORM_PATTERN = r"^Tor\s+\d+\.(\d+)\.\d+\.\S+\s+on\s+(.+)$"
 
@@ -15,23 +15,23 @@ BOOL_COLS = [
 ]
 
 BANDWIDTH_COLS = [
-    #"bandwidth_avg",
-    #"bandwidth_burst",
+    # "bandwidth_avg",
+    # "bandwidth_burst",
     "bandwidth_observed",
 ]
 
 PROTOCOL_COLS = [
-    #"Link",
-    #"Circuit", # only there due to old descriptors with this protocol.
-    #"LinkAuth", # high correlation with many other protos
+    # "Link",
+    # "Circuit", # only there due to old descriptors with this protocol.
+    # "LinkAuth", # high correlation with many other protos
     "Relay",
     "DirCache",
     "HSDir",
     "HSIntro",
     "HSRend",
     "Desc",
-    "Microdesc", #high corr
-    "Cons", #high corr
+    "Microdesc",  # high corr
+    "Cons",  # high corr
     "Padding",
     "FlowCtrl",
     "Conflux",
@@ -84,7 +84,6 @@ def add_protocol_features(df, f):
                     f.loc[idx, column] = max(versions)
 
             continue
-
 
         # new protocol format
         for protocol in protocols:

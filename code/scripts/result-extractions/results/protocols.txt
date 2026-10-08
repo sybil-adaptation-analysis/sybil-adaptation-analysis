@@ -1,0 +1,84 @@
+PROTOCOL DIVERSITY ANALYSIS
+===========================
+
+PROTOCOL FORMAT STATISTICS
+--------------------------
+protocol_format  legacy  modern
+label                          
+benign              141   69327
+rejected             18    9914
+
+Total observations: 79400
+Modern observations analysed: 79241
+Excluded observations: 159
+
+PROTOCOL FAMILY COUNT
+---------------------
+          count       mean  median       std   min   max
+label                                                   
+benign    69327  12.039350    12.0  1.006905  10.0  13.0
+rejected   9914  12.018156    12.0  1.019765  10.0  13.0
+
+PROTOCOL VERSION DIVERSITY
+--------------------------
+          count       mean  median       std   min   max
+label                                                   
+benign    69327  25.808646    26.0  1.435491  18.0  28.0
+rejected   9914  25.676720    26.0  1.438012  22.0  29.0
+
+PROTOCOL FAMILY FREQUENCY (%)
+-----------------------------
+label      benign  rejected
+family                     
+Conflux    36.860    36.433
+Cons      100.000   100.000
+Desc      100.000   100.000
+DirCache  100.000   100.000
+FlowCtrl   82.952    81.864
+HSDir     100.000   100.000
+HSIntro   100.000   100.000
+HSRend    100.000   100.000
+Link      100.000   100.000
+LinkAuth  100.000   100.000
+Microdesc 100.000   100.000
+Padding    84.123    83.518
+Relay     100.000   100.000
+
+MOST COMMON PROTOCOL FAMILY PROFILES
+------------------------------------
+
+BENIGN
+protocol_profile
+Cons|Desc|DirCache|FlowCtrl|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Padding|Relay            31954
+Conflux|Cons|Desc|DirCache|FlowCtrl|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Padding|Relay    25554
+Cons|Desc|DirCache|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Relay                             11007
+Cons|Desc|DirCache|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Padding|Relay                       812
+
+REJECTED
+protocol_profile
+Cons|Desc|DirCache|FlowCtrl|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Padding|Relay            4504
+Conflux|Cons|Desc|DirCache|FlowCtrl|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Padding|Relay    3612
+Cons|Desc|DirCache|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Relay                             1634
+Cons|Desc|DirCache|HSDir|HSIntro|HSRend|Link|LinkAuth|Microdesc|Padding|Relay                      164
+
+YEARLY DIVERSITY
+----------------
+ year    label  observations  mean_family_count  median_family_count  mean_version_count  median_version_count
+ 2018   benign           968             10.000               10.000              22.759                23.000
+ 2018 rejected           136             10.000               10.000              22.706                23.000
+ 2019   benign          2319             10.676               10.000              23.663                23.000
+ 2019 rejected           334             10.647               10.000              23.608                23.000
+ 2020   benign         11930             11.124               12.000              24.578                26.000
+ 2020 rejected          1712             11.058               12.000              24.313                25.000
+ 2021   benign         15150             11.640               12.000              25.468                26.000
+ 2021 rejected          2168             11.609               12.000              25.221                26.000
+ 2022   benign          7646             11.749               12.000              25.349                26.000
+ 2022 rejected          1094             11.773               12.000              25.110                26.000
+ 2023   benign          6455             12.132               12.000              26.062                26.000
+ 2023 rejected           924             12.085               12.000              26.070                26.000
+ 2024   benign          5365             12.980               13.000              26.982                27.000
+ 2024 rejected           767             12.983               13.000              26.979                27.000
+ 2025   benign         16277             12.997               13.000              27.004                27.000
+ 2025 rejected          2319             13.000               13.000              26.999                27.000
+ 2026   benign          3217             13.000               13.000              27.022                27.000
+ 2026 rejected           460             13.000               13.000              27.000                27.000
