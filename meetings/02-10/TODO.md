@@ -37,7 +37,7 @@ Intro
 -> background(all funny works) 
 -> setup (with vm) / dataset 
 -> processing steps 
--> conversion to ctrl groups 
+ > conversion to ctrl groups 
 -> results of TH
 -> stats (compr rej / benign) 
 -> discussion (fiuture works. limitation) 

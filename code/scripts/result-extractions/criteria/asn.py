@@ -7,6 +7,4 @@ from config import (
     RESULTS_DIR,
 )
 
-
-def run():
-    #TODO
+# def run():

@@ -1,0 +1,54 @@
+EXIT POLICY ANALYSIS
+====================
+
+PERCENTAGES
+-----------
+ipv4_exists                    benign= 100.00%  rejected= 100.00%  diff=  +0.00
+ipv4_accepts_443               benign=  24.29%  rejected=  24.89%  diff=  +0.60
+ipv4_rejects_443               benign= 100.00%  rejected= 100.00%  diff=  +0.00
+ipv4_accepts_all_ports         benign=   9.25%  rejected=   3.83%  diff=  -5.42
+ipv4_rejects_all_ports         benign= 100.00%  rejected= 100.00%  diff=  +0.00
+ipv6_exists                    benign=  10.88%  rejected=   4.10%  diff=  -6.79
+ipv6_accepts_443               benign=   7.73%  rejected=   3.33%  diff=  -4.40
+ipv6_rejects_443               benign=   0.00%  rejected=   0.00%  diff=  +0.00
+ipv6_accepts_all_ports         benign=   0.97%  rejected=   0.09%  diff=  -0.88
+ipv6_rejects_all_ports         benign=   0.00%  rejected=   0.00%  diff=  +0.00
+
+MEANS / MEDIANS
+---------------
+ipv4_accept_rules            benign   mean=      6.67 median=      0.00
+ipv4_accept_rules            rejected mean=      9.42 median=      0.00
+
+ipv4_reject_rules            benign   mean=      3.14 median=      1.00
+ipv4_reject_rules            rejected mean=      2.81 median=      1.00
+
+ipv4_range_count             benign   mean=      9.81 median=      1.00
+ipv4_range_count             rejected mean=     12.24 median=      1.00
+
+ipv4_accept_port_count       benign   mean=   6092.91 median=      0.00
+ipv4_accept_port_count       rejected mean=   2626.43 median=      0.00
+
+ipv4_reject_port_count       benign   mean=  65535.00 median=  65535.00
+ipv4_reject_port_count       rejected mean=  65535.00 median=  65535.00
+
+ipv4_unique_port_count       benign   mean=  65535.00 median=  65535.00
+ipv4_unique_port_count       rejected mean=  65535.00 median=  65535.00
+
+ipv6_accept_rules            benign   mean=      2.97 median=      0.00
+ipv6_accept_rules            rejected mean=      1.21 median=      0.00
+
+ipv6_reject_rules            benign   mean=      0.13 median=      0.00
+ipv6_reject_rules            rejected mean=      0.04 median=      0.00
+
+ipv6_range_count             benign   mean=      3.10 median=      0.00
+ipv6_range_count             rejected mean=      1.25 median=      0.00
+
+ipv6_accept_port_count       benign   mean=    644.82 median=      0.00
+ipv6_accept_port_count       rejected mean=     63.50 median=      0.00
+
+ipv6_reject_port_count       benign   mean=      6.54 median=      0.00
+ipv6_reject_port_count       rejected mean=      0.09 median=      0.00
+
+ipv6_unique_port_count       benign   mean=    651.36 median=      0.00
+ipv6_unique_port_count       rejected mean=     63.59 median=      0.00
+

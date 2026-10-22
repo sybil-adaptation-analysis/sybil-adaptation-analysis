@@ -37,10 +37,34 @@ def main():
     from criteria import descriptor_publishing_plots
 
     # descriptor_publishing.run()
-    descriptor_publishing_plots.run()
+    # descriptor_publishing_plots.run()
 
     # publishing_rate.run()
     # ipv6_firewall.run()
+
+    from criteria import individual_bandwidth_comparision
+
+    # individual_bandwidth_comparision.run()
+    from criteria import (
+        summary_bandwidth_avg_hour_grid,
+        summary_bandwidth_burst_hour_grid,
+        summary_bandwidth_observed_hour_grid,
+        # summary_consensus_bandwidth,
+    )
+
+    # summary_bandwidth_avg_hour_grid.run()
+    # summary_bandwidth_burst_hour_grid.run()
+    # summary_bandwidth_observed_hour_grid.run()
+    # summary_consensus_bandwidth.run()
+
+    from criteria import or_port_usage
+
+    # or_port_usage.run()
+
+    from criteria import exit_policy, exit_policy_plots
+
+    exit_policy.run()
+    exit_policy_plots.run()
 
     print("\nDone.")
 

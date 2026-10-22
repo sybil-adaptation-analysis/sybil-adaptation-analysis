@@ -11,5 +11,8 @@ code/relay-descriptors/
 code/consensuses/
 code/backup/
 
+# many individual bw plots
+code/scripts/result-extractions/bandwidth-results-individual
+
 # untrack pycaches
 __pycache__/
