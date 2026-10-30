@@ -18,6 +18,7 @@ cid  name                  type     notnull  default  pk
 13   flag_running          INTEGER  0        0        0 
 14   flag_valid            INTEGER  0        0        0 
 15   flag_v2_dir           INTEGER  0        0        0 
+16   bandwidth             INTEGER  0                 0 
 
 === descriptor_exit_policy_rules ===
 cid  name           type     notnull  default  pk

@@ -1,0 +1,7 @@
+fingerprints_with_3h_publishing: 4088
+fingerprints_with_restart: 3136
+restart_percentage: 76.71
+mean_restart_count: 6.86
+median_restart_count: 2.00
+mean_lifetime_days: 63.77
+median_lifetime_days: 1.54
