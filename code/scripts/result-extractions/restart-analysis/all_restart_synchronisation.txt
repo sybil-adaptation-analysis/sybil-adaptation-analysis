@@ -1,0 +1,259 @@
+RESTART SYNCHRONISATION DURING FIRST 40 HOURS
+ALL REJECTED RELAYS VS MATCHED CONTROLS
+======================================================================
+
+REJECTED
+-------------------------------------------------------
+Restart events: 3,396
+Fingerprints with at least one restart: 2,098
+
+First restart after first observed descriptor publication:
+  median: 8.88 h
+  mean: 9.97 h
+  Q25: 3.17 h
+  Q75: 15.90 h
+
+First restart after estimated actual relay start:
+  median: 8.95 h
+  mean: 10.14 h
+  Q25: 3.27 h
+  Q75: 15.95 h
+
+Nearest restart of another fingerprint in absolute time:
+  median distance: 0.40 minutes
+  mean distance: 683.39 minutes
+  within  1 min:
+    restart events: 2,248 (66.20%)
+    unique fingerprints: 1,682 / 2,098 (80.17%)
+  within  5 min:
+    restart events: 2,862 (84.28%)
+    unique fingerprints: 1,870 / 2,098 (89.13%)
+  within 15 min:
+    restart events: 3,057 (90.02%)
+    unique fingerprints: 1,927 / 2,098 (91.85%)
+  within 30 min:
+    restart events: 3,105 (91.43%)
+    unique fingerprints: 1,941 / 2,098 (92.52%)
+  within 60 min:
+    restart events: 3,132 (92.23%)
+    unique fingerprints: 1,949 / 2,098 (92.90%)
+
+Synchronised restart participation and lifetime position:
+
+Within 1 min of another fingerprint:
+  restart events: 2,248 / 3,396 (66.20%)
+  unique fingerprints: 1,682 / 2,098 (80.17%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 12.92 h
+      mean: 13.46 h
+      Q25: 4.52 h
+      Q75: 19.74 h
+    After estimated actual relay start:
+      median: 12.94 h
+      mean: 13.56 h
+      Q25: 4.59 h
+      Q75: 20.01 h
+
+Within 5 min of another fingerprint:
+  restart events: 2,862 / 3,396 (84.28%)
+  unique fingerprints: 1,870 / 2,098 (89.13%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 13.79 h
+      mean: 14.40 h
+      Q25: 4.96 h
+      Q75: 22.35 h
+    After estimated actual relay start:
+      median: 14.00 h
+      mean: 14.55 h
+      Q25: 5.19 h
+      Q75: 22.71 h
+
+Within 15 min of another fingerprint:
+  restart events: 3,057 / 3,396 (90.02%)
+  unique fingerprints: 1,927 / 2,098 (91.85%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 14.03 h
+      mean: 14.63 h
+      Q25: 5.09 h
+      Q75: 22.86 h
+    After estimated actual relay start:
+      median: 14.19 h
+      mean: 14.80 h
+      Q25: 5.27 h
+      Q75: 23.00 h
+
+Within 30 min of another fingerprint:
+  restart events: 3,105 / 3,396 (91.43%)
+  unique fingerprints: 1,941 / 2,098 (92.52%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 14.17 h
+      mean: 14.69 h
+      Q25: 5.09 h
+      Q75: 22.94 h
+    After estimated actual relay start:
+      median: 14.24 h
+      mean: 14.85 h
+      Q25: 5.27 h
+      Q75: 23.08 h
+
+Within 60 min of another fingerprint:
+  restart events: 3,132 / 3,396 (92.23%)
+  unique fingerprints: 1,949 / 2,098 (92.90%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 14.18 h
+      mean: 14.72 h
+      Q25: 5.11 h
+      Q75: 22.98 h
+    After estimated actual relay start:
+      median: 14.31 h
+      mean: 14.89 h
+      Q25: 5.29 h
+      Q75: 23.11 h
+
+Actual restart batches:
+  1 min:
+    groups: 582
+    participating fingerprints: 1,642 / 2,098 (78.27%)
+    largest group: 233 fingerprints
+  5 min:
+    groups: 528
+    participating fingerprints: 1,861 / 2,098 (88.70%)
+    largest group: 233 fingerprints
+  15 min:
+    groups: 379
+    participating fingerprints: 1,921 / 2,098 (91.56%)
+    largest group: 233 fingerprints
+
+======================================================================
+
+MATCHED CONTROLS
+-------------------------------------------------------
+Restart events: 17,458
+Fingerprints with at least one restart: 11,442
+
+First restart after first observed descriptor publication:
+  median: 6.31 h
+  mean: 10.90 h
+  Q25: 0.76 h
+  Q75: 20.11 h
+
+First restart after estimated actual relay start:
+  median: 7.21 h
+  mean: 17.17 h
+  Q25: 0.91 h
+  Q75: 20.88 h
+
+Nearest restart of another fingerprint in absolute time:
+  median distance: 43.62 minutes
+  mean distance: 135.83 minutes
+  within  1 min:
+    restart events: 3,894 (22.30%)
+    unique fingerprints: 3,116 / 11,442 (27.23%)
+  within  5 min:
+    restart events: 5,217 (29.88%)
+    unique fingerprints: 4,068 / 11,442 (35.55%)
+  within 15 min:
+    restart events: 6,572 (37.64%)
+    unique fingerprints: 5,017 / 11,442 (43.85%)
+  within 30 min:
+    restart events: 7,865 (45.05%)
+    unique fingerprints: 5,928 / 11,442 (51.81%)
+  within 60 min:
+    restart events: 9,631 (55.17%)
+    unique fingerprints: 7,086 / 11,442 (61.93%)
+
+Synchronised restart participation and lifetime position:
+
+Within 1 min of another fingerprint:
+  restart events: 3,894 / 17,458 (22.30%)
+  unique fingerprints: 3,116 / 11,442 (27.23%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 12.62 h
+      mean: 14.39 h
+      Q25: 1.64 h
+      Q75: 25.07 h
+    After estimated actual relay start:
+      median: 14.05 h
+      mean: 24.40 h
+      Q25: 1.88 h
+      Q75: 25.69 h
+
+Within 5 min of another fingerprint:
+  restart events: 5,217 / 17,458 (29.88%)
+  unique fingerprints: 4,068 / 11,442 (35.55%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 12.70 h
+      mean: 14.44 h
+      Q25: 1.96 h
+      Q75: 24.68 h
+    After estimated actual relay start:
+      median: 14.69 h
+      mean: 27.63 h
+      Q25: 2.10 h
+      Q75: 25.72 h
+
+Within 15 min of another fingerprint:
+  restart events: 6,572 / 17,458 (37.64%)
+  unique fingerprints: 5,017 / 11,442 (43.85%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 12.66 h
+      mean: 14.43 h
+      Q25: 2.06 h
+      Q75: 24.64 h
+    After estimated actual relay start:
+      median: 14.44 h
+      mean: 25.51 h
+      Q25: 2.16 h
+      Q75: 25.69 h
+
+Within 30 min of another fingerprint:
+  restart events: 7,865 / 17,458 (45.05%)
+  unique fingerprints: 5,928 / 11,442 (51.81%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 13.04 h
+      mean: 14.51 h
+      Q25: 2.08 h
+      Q75: 24.62 h
+    After estimated actual relay start:
+      median: 14.46 h
+      mean: 23.90 h
+      Q25: 2.19 h
+      Q75: 25.52 h
+
+Within 60 min of another fingerprint:
+  restart events: 9,631 / 17,458 (55.17%)
+  unique fingerprints: 7,086 / 11,442 (61.93%)
+  Lifetime position:
+    After first observed descriptor publication:
+      median: 12.84 h
+      mean: 14.43 h
+      Q25: 2.10 h
+      Q75: 24.52 h
+    After estimated actual relay start:
+      median: 14.25 h
+      mean: 22.35 h
+      Q25: 2.22 h
+      Q75: 25.25 h
+
+Actual restart batches:
+  1 min:
+    groups: 1,228
+    participating fingerprints: 3,073 / 11,442 (26.86%)
+    largest group: 59 fingerprints
+  5 min:
+    groups: 1,504
+    participating fingerprints: 4,034 / 11,442 (35.26%)
+    largest group: 59 fingerprints
+  15 min:
+    groups: 1,873
+    participating fingerprints: 4,970 / 11,442 (43.44%)
+    largest group: 59 fingerprints

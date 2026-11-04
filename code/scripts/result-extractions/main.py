@@ -86,10 +86,21 @@ def main():
 
     from criteria import uncommon_exit_ports
     #uncommon_exit_ports.run()
+    from criteria import first40h_restarts
+    #first40h_restarts.run()
+    from criteria import three_hour_first40h_restarts
+    #three_hour_first40h_restarts.run()
 
+    from criteria import restart_synchronisation_combined
+    #restart_synchronisation_combined.run()
 
+    from criteria import restart_batches_generate
+    #restart_batches_generate.run()
 
+    from criteria import relative_restart_groups
+    #relative_restart_groups.run()
 
+    
 
     print("\nDone.")
 

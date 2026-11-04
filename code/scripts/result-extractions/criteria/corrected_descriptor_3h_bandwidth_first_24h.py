@@ -5,35 +5,23 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from config import DB_PATH, CONTROL_GROUPS_PATH, RESULTS_DIR, PLOTS_DIR
-
+from config import DB_PATH, CONTROL_GROUPS_PATH, RESULTS_DIR
 
 THREE_HOUR_DB = RESULTS_DIR / "three_hour_nodes.sqlite"
+
+OUT_DIR = Path("bandwidth-results")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 WINDOW_HOURS = 24
 
 DESC_METRICS = [
-    (
-        "bandwidth_avg",
-        "Average Descriptor Bandwidth",
-        "three_hour_first24_avg.pdf",
-    ),
-    (
-        "bandwidth_burst",
-        "Burst Descriptor Bandwidth",
-        "three_hour_first24_burst.pdf",
-    ),
-    (
-        "bandwidth_observed",
-        "Observed Descriptor Bandwidth",
-        "three_hour_first24_observed.pdf",
-    ),
+    ("bandwidth_avg", "Average Descriptor Bandwidth", "avg"),
+    ("bandwidth_burst", "Burst Descriptor Bandwidth", "burst"),
+    ("bandwidth_observed", "Observed Descriptor Bandwidth", "observed"),
 ]
 
 
 def ensure_indexes(conn):
-    print("Checking indexes...")
-
     conn.execute("""
         CREATE INDEX IF NOT EXISTS idx_sd_fp_published
         ON server_descriptors(fingerprint, published)
@@ -66,9 +54,7 @@ def load_three_hour_rejected():
 
 
 def create_relevant_fps_table(conn, fingerprints):
-    conn.execute("""
-        DROP TABLE IF EXISTS temp_relevant_fps
-    """)
+    conn.execute("DROP TABLE IF EXISTS temp_relevant_fps")
 
     conn.execute("""
         CREATE TEMP TABLE temp_relevant_fps (
@@ -77,35 +63,23 @@ def create_relevant_fps_table(conn, fingerprints):
     """)
 
     conn.executemany(
-        """
-        INSERT OR IGNORE INTO temp_relevant_fps
-        VALUES (?)
-        """,
+        "INSERT OR IGNORE INTO temp_relevant_fps VALUES (?)",
         [(fp,) for fp in fingerprints],
     )
 
 
 def create_first24_table(conn):
-    print("Finding first descriptor of each relay...")
-
-    conn.execute("""
-        DROP TABLE IF EXISTS temp_first24
-    """)
+    conn.execute("DROP TABLE IF EXISTS temp_first24")
 
     conn.execute(f"""
         CREATE TEMP TABLE temp_first24 AS
-
         SELECT
             sd.fingerprint,
             MIN(sd.published) AS start_time,
-            MIN(sd.published)
-                + {WINDOW_HOURS * 3600} AS end_time
-
+            MIN(sd.published) + {WINDOW_HOURS * 3600} AS end_time
         FROM server_descriptors sd
-
         JOIN temp_relevant_fps r
           ON r.fingerprint = sd.fingerprint
-
         GROUP BY sd.fingerprint
     """)
 
@@ -115,19 +89,7 @@ def create_first24_table(conn):
     """)
 
 
-def load_anchors(conn):
-    return pd.read_sql_query("""
-        SELECT
-            fingerprint,
-            start_time,
-            end_time
-        FROM temp_first24
-    """, conn)
-
-
 def load_first24_descriptors(conn):
-    print("Loading first 24h descriptor bandwidth...")
-
     return pd.read_sql_query("""
         SELECT
             d.fingerprint,
@@ -136,63 +98,36 @@ def load_first24_descriptors(conn):
             d.bandwidth_burst,
             d.bandwidth_observed,
             w.start_time
-
         FROM temp_first24 w
-
         JOIN server_descriptors d
           ON d.fingerprint = w.fingerprint
          AND d.published >= w.start_time
          AND d.published <= w.end_time
-
-        ORDER BY
-            d.fingerprint,
-            d.published
+        ORDER BY d.fingerprint, d.published
     """, conn)
 
 
 def load_first24_consensus(conn):
-    print("Loading first 24h consensus bandwidth...")
-
     return pd.read_sql_query("""
         SELECT
             c.fingerprint,
             c.consensus_time,
             c.bandwidth,
             w.start_time
-
         FROM temp_first24 w
-
         JOIN consensus_states c
           ON c.fingerprint = w.fingerprint
          AND c.consensus_time >= w.start_time
          AND c.consensus_time <= w.end_time
-
         WHERE c.bandwidth > 0
-
-        ORDER BY
-            c.fingerprint,
-            c.consensus_time
+        ORDER BY c.fingerprint, c.consensus_time
     """, conn)
 
 
 def build_descriptor_trajectories(df, metric):
-    """
-    Returns:
-        fingerprint -> Series indexed 0..24
-
-    Descriptor values are forward-filled because a descriptor's
-    advertised value remains valid until the next descriptor.
-    """
-
     trajectories = {}
 
-    if df.empty:
-        return trajectories
-
-    for fp, group in df.groupby(
-        "fingerprint",
-        sort=False
-    ):
+    for fp, group in df.groupby("fingerprint", sort=False):
         start = group["start_time"].iloc[0]
 
         hours = np.floor(
@@ -200,16 +135,11 @@ def build_descriptor_trajectories(df, metric):
         ).astype(int)
 
         s = (
-            pd.Series(
-                group[metric].values,
-                index=hours
-            )
+            pd.Series(group[metric].values, index=hours)
             .groupby(level=0)
             .last()
+            / 1000
         )
-
-        # Descriptor bandwidth is bytes/s.
-        s = s / 1000
 
         trajectories[fp] = (
             s.reindex(range(WINDOW_HOURS + 1))
@@ -222,27 +152,15 @@ def build_descriptor_trajectories(df, metric):
 def build_consensus_trajectories(df):
     trajectories = {}
 
-    if df.empty:
-        return trajectories
-
-    for fp, group in df.groupby(
-        "fingerprint",
-        sort=False
-    ):
+    for fp, group in df.groupby("fingerprint", sort=False):
         start = group["start_time"].iloc[0]
 
         hours = np.floor(
-            (
-                group["consensus_time"]
-                - start
-            ) / 3600
+            (group["consensus_time"] - start) / 3600
         ).astype(int)
 
         s = (
-            pd.Series(
-                group["bandwidth"].values,
-                index=hours
-            )
+            pd.Series(group["bandwidth"].values, index=hours)
             .groupby(level=0)
             .median()
         )
@@ -254,10 +172,7 @@ def build_consensus_trajectories(df):
     return trajectories
 
 
-def rejected_trajectories(
-    trajectories,
-    rejected_fps
-):
+def rejected_trajectories(trajectories, rejected_fps):
     return [
         trajectories[fp]
         for fp in rejected_fps
@@ -265,36 +180,18 @@ def rejected_trajectories(
     ]
 
 
-def control_trajectories(
-    trajectories,
-    matching,
-    rejected_fps
-):
-    """
-    Each rejected case gets one control trajectory.
-
-    If a rejected relay has several matched controls,
-    take the median of those controls first.
-
-    This prevents rejected cases with more controls from
-    receiving more weight in the final population aggregate.
-    """
-
+def control_trajectories(trajectories, matching, rejected_fps):
     result = []
 
     grouped = (
         matching[
-            matching["case_fingerprint"].isin(
-                rejected_fps
-            )
+            matching["case_fingerprint"].isin(rejected_fps)
         ]
         .groupby("case_fingerprint")
     )
 
     for _, group in grouped:
-        controls = group[
-            "control_fingerprint"
-        ].unique()
+        controls = group["control_fingerprint"].unique()
 
         series = [
             trajectories[fp]
@@ -305,13 +202,9 @@ def control_trajectories(
         if not series:
             continue
 
-        control_matrix = pd.concat(
-            series,
-            axis=1
-        )
-
         result.append(
-            control_matrix.median(axis=1)
+            pd.concat(series, axis=1)
+            .median(axis=1)
         )
 
     return result
@@ -328,25 +221,13 @@ def plot_summary(
     plt.figure(figsize=(9, 5.5))
 
     for data, label, colour in [
-        (
-            rejected,
-            "Rejected (~3h publishers)",
-            "blue",
-        ),
-        (
-            controls,
-            "Matched controls",
-            "gold",
-        ),
+        (rejected, "Rejected", "blue"),
+        (controls, "Matched controls", "gold"),
     ]:
-
         if not data:
             continue
 
-        matrix = pd.concat(
-            data,
-            axis=1
-        ).T
+        matrix = pd.concat(data, axis=1).T
 
         median = matrix.median()
         q25 = matrix.quantile(0.25)
@@ -389,20 +270,16 @@ def plot_summary(
     plt.yscale("log")
     plt.xlim(0, WINDOW_HOURS)
 
-    plt.xlabel(
-        "Hours since relay's first descriptor"
-    )
-
+    plt.xlabel("Hours since relay's first descriptor")
     plt.ylabel(ylabel)
     plt.title(title)
 
     plt.legend()
     plt.grid(alpha=0.25)
-
     plt.tight_layout()
 
     plt.savefig(
-        PLOTS_DIR / filename,
+        OUT_DIR / filename,
         format="pdf",
         bbox_inches="tight",
     )
@@ -410,24 +287,9 @@ def plot_summary(
     plt.close()
 
 
-def run():
-    # --------------------------------------------------
-    # Get 3h rejected relays
-    # --------------------------------------------------
-
-    three_hour_rejected = (
-        load_three_hour_rejected()
-    )
-
-    matching = pd.read_csv(
-        CONTROL_GROUPS_PATH
-    )
-
-    # Only mappings belonging to 3h rejected cases.
+def run_scope(conn, matching, rejected_fps, prefix, title_prefix):
     matching = matching[
-        matching["case_fingerprint"].isin(
-            three_hour_rejected
-        )
+        matching["case_fingerprint"].isin(rejected_fps)
     ].copy()
 
     rejected_fps = set(
@@ -438,42 +300,12 @@ def run():
         matching["control_fingerprint"]
     )
 
-    all_fps = (
-        rejected_fps
-        | control_fps
-    )
+    all_fps = rejected_fps | control_fps
 
-    print(
-        f"3h rejected relays: "
-        f"{len(rejected_fps):,}"
-    )
-
-    print(
-        f"Matched control relays: "
-        f"{len(control_fps):,}"
-    )
-
-    print(
-        f"Total unique relays: "
-        f"{len(all_fps):,}"
-    )
-
-    # --------------------------------------------------
-    # Database setup
-    # --------------------------------------------------
-
-    conn = sqlite3.connect(DB_PATH)
-
-    ensure_indexes(conn)
-
-    # Faster large sequential reads.
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
-
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    print(f"\n{title_prefix}")
+    print(f"Rejected: {len(rejected_fps):,}")
+    print(f"Controls: {len(control_fps):,}")
+    print(f"Total unique: {len(all_fps):,}")
 
     create_relevant_fps_table(
         conn,
@@ -482,46 +314,22 @@ def run():
 
     create_first24_table(conn)
 
-    anchors = load_anchors(conn)
+    print("Loading descriptor rows...")
+    desc = load_first24_descriptors(conn)
 
     print(
-        f"Relays with descriptor anchor: "
-        f"{len(anchors):,}"
+        f"Descriptor rows: {len(desc):,}"
     )
 
-    # --------------------------------------------------
-    # Bulk reads
-    # --------------------------------------------------
-
-    desc = load_first24_descriptors(
-        conn
-    )
+    print("Loading consensus rows...")
+    consensus = load_first24_consensus(conn)
 
     print(
-        f"Descriptor rows loaded: "
-        f"{len(desc):,}"
+        f"Consensus rows: {len(consensus):,}"
     )
 
-    consensus = load_first24_consensus(
-        conn
-    )
-
-    print(
-        f"Consensus rows loaded: "
-        f"{len(consensus):,}"
-    )
-
-    conn.close()
-
-    # --------------------------------------------------
-    # Descriptor bandwidth plots
-    # --------------------------------------------------
-
-    for metric, title, filename in DESC_METRICS:
-
-        print(
-            f"Aggregating {metric}..."
-        )
+    for metric, title, short_name in DESC_METRICS:
+        print(f"Aggregating {metric}...")
 
         trajectories = (
             build_descriptor_trajectories(
@@ -530,53 +338,30 @@ def run():
             )
         )
 
-        rejected = (
-            rejected_trajectories(
-                trajectories,
-                rejected_fps
-            )
+        rejected = rejected_trajectories(
+            trajectories,
+            rejected_fps
         )
 
-        controls = (
-            control_trajectories(
-                trajectories,
-                matching,
-                rejected_fps
-            )
-        )
-
-        print(
-            f"  rejected trajectories: "
-            f"{len(rejected):,}"
-        )
-
-        print(
-            f"  matched case-control "
-            f"trajectories: "
-            f"{len(controls):,}"
+        controls = control_trajectories(
+            trajectories,
+            matching,
+            rejected_fps
         )
 
         plot_summary(
             rejected,
             controls,
-            title,
+            f"{title_prefix}: {title}",
             "Bandwidth (kB/s, log scale)",
-            filename,
+            f"{prefix}_{short_name}.pdf",
             step=True,
         )
 
-    # --------------------------------------------------
-    # Consensus bandwidth
-    # --------------------------------------------------
+    print("Aggregating consensus bandwidth...")
 
-    print(
-        "Aggregating consensus bandwidth..."
-    )
-
-    trajectories = (
-        build_consensus_trajectories(
-            consensus
-        )
+    trajectories = build_consensus_trajectories(
+        consensus
     )
 
     rejected = rejected_trajectories(
@@ -590,26 +375,70 @@ def run():
         rejected_fps
     )
 
-    print(
-        f"  rejected trajectories: "
-        f"{len(rejected):,}"
-    )
-
-    print(
-        f"  matched case-control trajectories: "
-        f"{len(controls):,}"
-    )
-
     plot_summary(
         rejected,
         controls,
-        "Consensus Bandwidth",
+        f"{title_prefix}: Consensus Bandwidth",
         "Consensus bandwidth (KB/s, log scale)",
-        "three_hour_first24_consensus.pdf",
+        f"{prefix}_consensus.pdf",
         step=False,
     )
 
-    print("Done.")
+
+def run():
+    matching = pd.read_csv(
+        CONTROL_GROUPS_PATH
+    )
+
+    conn = sqlite3.connect(DB_PATH)
+
+    ensure_indexes(conn)
+
+    conn.execute(
+        "PRAGMA temp_store = MEMORY"
+    )
+
+    conn.execute(
+        "PRAGMA cache_size = -1000000"
+    )
+
+    # --------------------------------------------------
+    # 3h rejected publishers + their controls
+    # --------------------------------------------------
+
+    three_hour_rejected = (
+        load_three_hour_rejected()
+    )
+
+    run_scope(
+        conn,
+        matching,
+        three_hour_rejected,
+        prefix="3h_first24",
+        title_prefix="3h Publishers",
+    )
+
+    # --------------------------------------------------
+    # All rejected + all matched controls
+    # --------------------------------------------------
+
+    all_rejected = set(
+        matching["case_fingerprint"]
+    )
+
+    run_scope(
+        conn,
+        matching,
+        all_rejected,
+        prefix="all_first24",
+        title_prefix="All Rejected Relays",
+    )
+
+    conn.close()
+
+    print(
+        f"\nSaved PDFs to: {OUT_DIR}/"
+    )
 
 
 if __name__ == "__main__":

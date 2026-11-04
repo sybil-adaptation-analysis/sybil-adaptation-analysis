@@ -1,0 +1,61 @@
+RESTART SYNCHRONISATION DURING FIRST 40 HOURS
+3H-PUBLISHING REJECTED RELAYS VS MATCHED CONTROLS
+======================================================================
+
+REJECTED
+-------------------------------------------------------
+Restart events: 3,165
+Fingerprints with restart: 1,904
+
+First restart after relay start:
+  median: 8.86 h
+  mean: 9.96 h
+  Q25: 3.15 h
+  Q75: 15.96 h
+
+Nearest restart of another fingerprint:
+  median distance: 0.43 minutes
+  mean distance: 734.45 minutes
+  within  1 min: 64.45%
+  within  5 min: 83.54%
+  within 15 min: 89.86%
+  within 30 min: 91.22%
+  within 60 min: 91.91%
+
+Fixed-window clustering:
+ window_minutes  multi_node_clusters  events_in_clusters event_percentage  largest_cluster_fingerprints
+              1                  449                1688           53.33%                           233
+              5                  471                2406           76.02%                           233
+             15                  380                2729           86.22%                           233
+             30                  291                2835           89.57%                           233
+             60                  214                2877           90.90%                           233
+
+======================================================================
+
+MATCHED CONTROLS
+-------------------------------------------------------
+Restart events: 16,791
+Fingerprints with restart: 11,025
+
+First restart after relay start:
+  median: 6.31 h
+  mean: 10.92 h
+  Q25: 0.77 h
+  Q75: 20.16 h
+
+Nearest restart of another fingerprint:
+  median distance: 47.25 minutes
+  mean distance: 141.99 minutes
+  within  1 min: 21.72%
+  within  5 min: 28.88%
+  within 15 min: 36.57%
+  within 30 min: 43.86%
+  within 60 min: 53.92%
+
+Fixed-window clustering:
+ window_minutes  multi_node_clusters  events_in_clusters event_percentage  largest_cluster_fingerprints
+              1                  893                2944           17.53%                            54
+              5                 1211                4192           24.97%                            54
+             15                 1450                5189           30.90%                            54
+             30                 1709                6102           36.34%                            54
+             60                 2064                7336           43.69%                            54

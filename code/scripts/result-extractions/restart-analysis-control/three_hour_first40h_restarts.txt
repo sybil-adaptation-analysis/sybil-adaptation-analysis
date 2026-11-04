@@ -1,0 +1,45 @@
+RESTARTS DURING FIRST 40 HOURS
+3H-PUBLISHING REJECTED RELAYS VS MATCHED CONTROLS
+=======================================================
+
+3h rejected
+------------------------------
+Relays/cases: 4,088
+At least one restart: 1,904 (46.58%)
+Mean restart count: 0.774
+Median restart count: 0.000
+Maximum restart count: 12
+
+Restart count distribution:
+restarts | count | percentage
+     0.0 | 2,184 |  53.42%
+     1.0 | 1,240 |  30.33%
+     2.0 |   409 |  10.00%
+     3.0 |   124 |   3.03%
+     4.0 |    56 |   1.37%
+     5.0 |    25 |   0.61%
+     6.0 |    14 |   0.34%
+     7.0 |    15 |   0.37%
+     8.0 |     6 |   0.15%
+     9.0 |     6 |   0.15%
+    10.0 |     5 |   0.12%
+    11.0 |     3 |   0.07%
+    12.0 |     1 |   0.02%
+
+Matched controls
+------------------------------
+Relays/cases: 4,088
+At least one restart: 915 (22.38%)
+Mean restart count: 0.229
+Median restart count: 0.000
+Maximum restart count: 4
+
+Restart count distribution:
+restarts | count | percentage
+     0.0 | 3,173 |  77.62%
+     0.5 |    44 |   1.08%
+     1.0 |   833 |  20.38%
+     2.0 |    33 |   0.81%
+     2.5 |     1 |   0.02%
+     3.0 |     3 |   0.07%
+     4.0 |     1 |   0.02%
