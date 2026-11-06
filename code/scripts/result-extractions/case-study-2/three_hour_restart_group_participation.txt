@@ -1,0 +1,57 @@
+CASE STUDY: 3H PUBLISHING AND SYNCHRONISED RESTARTS
+======================================================================
+A fingerprint participates when it occurs in at least one restart group of the given wall-clock interval.
+Rejected fingerprints are compared only against rejected restart groups; controls only against control restart groups.
+
+RESTART-GROUP PARTICIPATION
+======================================================================
+
+1-MINUTE RESTART GROUPS
+----------------------------------------------------------------------
+Rejected 3h publishers:
+  1,488 / 4,088 (36.40%)
+Rejected non-3h publishers:
+  154 / 356 (43.26%)
+All matched controls:
+  3,073 / 34,108 (9.01%)
+Control 3h publishers:
+  2,637 / 22,833 (11.55%)
+Control non-3h publishers:
+  436 / 11,275 (3.87%)
+
+5-MINUTE RESTART GROUPS
+----------------------------------------------------------------------
+Rejected 3h publishers:
+  1,682 / 4,088 (41.14%)
+Rejected non-3h publishers:
+  179 / 356 (50.28%)
+All matched controls:
+  4,034 / 34,108 (11.83%)
+Control 3h publishers:
+  3,374 / 22,833 (14.78%)
+Control non-3h publishers:
+  660 / 11,275 (5.85%)
+
+15-MINUTE RESTART GROUPS
+----------------------------------------------------------------------
+Rejected 3h publishers:
+  1,740 / 4,088 (42.56%)
+Rejected non-3h publishers:
+  181 / 356 (50.84%)
+All matched controls:
+  4,970 / 34,108 (14.57%)
+Control 3h publishers:
+  4,072 / 22,833 (17.83%)
+Control non-3h publishers:
+  898 / 11,275 (7.96%)
+
+
+POTENTIALLY MISSED RELAYS
+======================================================================
+Unique potentially missed relays: 130
+3h publishers: 123 / 130 (94.62%)
+Non-3h publishers: 7 / 130 (5.38%)
+
+Among missed relays that are matched controls:
+  3h publishers: 83 / 89 (93.26%)
+

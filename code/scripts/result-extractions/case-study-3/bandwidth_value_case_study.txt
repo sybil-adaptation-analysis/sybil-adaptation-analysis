@@ -1,0 +1,10 @@
+CASE STUDY: REJECTED-SPECIFIC BANDWIDTH VALUES
+======================================================================
+Bandwidth-value counts use DISTINCT relay fingerprints, not descriptor counts.
+Candidates are fingerprints that have never appeared in rejected_fingerprints and advertise the same selected bandwidth value during the same UTC week as matched rejected relays.
+
+Selected values: 20
+Unique never-rejected candidates: 148,545
+Candidates that are matched controls: 23,528
+Candidates using the same value again in other months: 58,309
+Percentage repeating the value in other months: 39.25%

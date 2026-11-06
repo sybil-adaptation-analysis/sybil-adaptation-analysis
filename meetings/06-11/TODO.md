@@ -144,4 +144,7 @@ maxmind use it to look up ASN and location for ip block
 november 2025 : disclosed attack
 see link shared in element
 
-anything that looks like a trend can be traced back yo subils
+anything that looks like a trend can be traced back to subils
+
+
+

@@ -1,0 +1,133 @@
+CASE STUDY: 3-HOUR DESCRIPTOR PUBLISHERS
+======================================================================
+Short-lived threshold: 24 hours
+Lifetime definition: estimated process start = first descriptor publication - first descriptor uptime; lifetime ends at last observed descriptor.
+
+1. HOW COMMON ARE 3H PUBLISHERS?
+======================================================================
+Rejected:
+  4,088 / 4,444 (91.99%) are 3h publishers
+Controls:
+  22,833 / 34,108 (66.94%) are 3h publishers
+
+2. LIFETIME AND SHORT-LIVED RELAYS
+======================================================================
+REJECTED
+------------------------------------------------------------
+Relays: 4,444
+3h publishers: 4,088 (91.99%)
+
+Estimated lifetime of ALL relays:
+  mean: 95.33 days
+  median: 21.56 days
+
+Estimated lifetime of 3h publishers:
+  mean: 103.21 days
+  median: 23.06 days
+
+Estimated lifetime of non-3h publishers:
+  mean: 4.88 days
+  median: 1.00 days
+
+Short-lived relays (<= 24h): 200 / 4,444 (4.50%)
+Short-lived among 3h publishers: 67 / 4,088 (1.64%)
+Short-lived among non-3h publishers: 133 / 356 (37.36%)
+
+CONTROLS
+------------------------------------------------------------
+Relays: 34,108
+3h publishers: 22,833 (66.94%)
+
+Estimated lifetime of ALL relays:
+  mean: 479.76 days
+  median: 213.11 days
+
+Estimated lifetime of 3h publishers:
+  mean: 670.40 days
+  median: 394.41 days
+
+Estimated lifetime of non-3h publishers:
+  mean: 93.69 days
+  median: 6.37 days
+
+Short-lived relays (<= 24h): 4,685 / 34,108 (13.74%)
+Short-lived among 3h publishers: 250 / 22,833 (1.09%)
+Short-lived among non-3h publishers: 4,435 / 11,275 (39.33%)
+
+3. ALL 3H PUBLISHERS
+======================================================================
+Total 3h publishers analysed: 93,120
+Mean lifetime: 273.44 days
+Median lifetime: 75.19 days
+Short-lived <= 24h: 4,512 / 93,120 (4.85%)
+
+Rejected 3h publishers:
+  relays: 4,088
+  mean lifetime: 103.21 days
+  median lifetime: 23.06 days
+  short-lived: 67 / 4,088 (1.64%)
+
+Control 3h publishers:
+  relays: 22,833
+  mean lifetime: 670.40 days
+  median lifetime: 394.41 days
+  short-lived: 250 / 22,833 (1.09%)
+
+Other 3h publishers:
+  relays: 66,199
+  mean lifetime: 147.04 days
+  median lifetime: 40.00 days
+  short-lived: 4,195 / 66,199 (6.34%)
+
+4. SHORT-LIVED: REJECTED VS CONTROL
+======================================================================
+Rejected short-lived: 200 / 4,444 (4.50%)
+Control short-lived: 4,685 / 34,108 (13.74%)
+
+Among 3h publishers:
+  rejected short-lived: 67 / 4,088 (1.64%)
+  control short-lived: 250 / 22,833 (1.09%)
+
+5. DOMINANT ROLES OF 3H PUBLISHERS
+======================================================================
+ALL 3H PUBLISHERS
+------------------------------------------------------------
+Middle      : 47,976 ( 51.52%)
+Guard       : 17,796 ( 19.11%)
+Exit        : 15,150 ( 16.27%)
+Guard+Exit  :  6,749 (  7.25%)
+Unknown     :  5,449 (  5.85%)
+
+REJECTED 3H PUBLISHERS
+------------------------------------------------------------
+Middle      :  2,806 ( 68.64%)
+Exit        :    846 ( 20.69%)
+Guard       :    292 (  7.14%)
+Guard+Exit  :    144 (  3.52%)
+
+CONTROL 3H PUBLISHERS
+------------------------------------------------------------
+Middle      :  9,745 ( 42.68%)
+Guard       :  7,360 ( 32.23%)
+Guard+Exit  :  3,605 ( 15.79%)
+Exit        :  2,123 (  9.30%)
+
+OTHER 3H PUBLISHERS
+------------------------------------------------------------
+Middle      : 35,425 ( 53.51%)
+Exit        : 12,181 ( 18.40%)
+Guard       : 10,144 ( 15.32%)
+Unknown     :  5,449 (  8.23%)
+Guard+Exit  :  3,000 (  4.53%)
+
+6. CONSENSUS-OBSERVED LIFETIME CHECK
+======================================================================
+All 3h:
+  mean: 282.22 days
+  median: 68.29 days
+Rejected 3h:
+  mean: 63.77 days
+  median: 1.54 days
+Control 3h:
+  mean: 699.57 days
+  median: 440.83 days

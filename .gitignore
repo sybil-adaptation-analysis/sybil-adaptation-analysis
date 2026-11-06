@@ -16,3 +16,7 @@ code/scripts/result-extractions/bandwidth-results-individual
 
 # untrack pycaches
 __pycache__/
+
+
+# large files
+code/scripts/result-extractions/case-study-3/never_rejected_bandwidth_candidates.csv

@@ -81,7 +81,7 @@ def main():
     #bandwidth_2pow30_changes.run()
 
     from criteria import corrected_descriptor_3h_bandwidth_first_24h
-    corrected_descriptor_3h_bandwidth_first_24h.run()
+    #corrected_descriptor_3h_bandwidth_first_24h.run()
 ## ADD for other reject+pairing than 3h descriptor ones
 
     from criteria import uncommon_exit_ports
