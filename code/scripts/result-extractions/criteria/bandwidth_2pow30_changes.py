@@ -12,42 +12,40 @@ def load(conn, fps):
     parts = []
 
     for i in range(0, len(fps), 500):
-        batch = fps[i:i + 500]
+        batch = fps[i : i + 500]
         ph = ",".join("?" * len(batch))
 
-        parts.append(pd.read_sql_query(f"""
+        parts.append(
+            pd.read_sql_query(
+                f"""
             SELECT fingerprint, published, bandwidth_avg
             FROM server_descriptors
             WHERE fingerprint IN ({ph})
             ORDER BY fingerprint, published
-        """, conn, params=batch))
+        """,
+                conn,
+                params=batch,
+            )
+        )
 
     return pd.concat(parts, ignore_index=True)
 
 
 def changes_from_2pow30(df):
     # Only fingerprints that advertise 2^30 at least once
-    fps = set(
-        df.loc[df["bandwidth_avg"] == VALUE, "fingerprint"]
-    )
+    fps = set(df.loc[df["bandwidth_avg"] == VALUE, "fingerprint"])
 
     df = df[df["fingerprint"].isin(fps)].copy()
 
     # Previous advertised bandwidth
-    df["previous"] = (
-        df.groupby("fingerprint")["bandwidth_avg"].shift()
-    )
+    df["previous"] = df.groupby("fingerprint")["bandwidth_avg"].shift()
 
     # Count transitions specifically FROM 2^30 to another value
-    df["changed_from_2pow30"] = (
-        (df["previous"] == VALUE)
-        & (df["bandwidth_avg"] != VALUE)
+    df["changed_from_2pow30"] = (df["previous"] == VALUE) & (
+        df["bandwidth_avg"] != VALUE
     )
 
-    return (
-        df.groupby("fingerprint")["changed_from_2pow30"]
-        .sum()
-    )
+    return df.groupby("fingerprint")["changed_from_2pow30"].sum()
 
 
 def run():
@@ -78,7 +76,7 @@ def run():
         [r, c],
         bins=bins,
         label=["Rejected", "Matched controls"],
-        alpha=.7,
+        alpha=0.7,
     )
 
     plt.xlabel("Number of changes away from $2^{30}$")

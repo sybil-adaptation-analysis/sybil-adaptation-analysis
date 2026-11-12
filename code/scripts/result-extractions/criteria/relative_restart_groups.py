@@ -7,7 +7,6 @@ import pandas as pd
 
 from config import DB_PATH, CONTROL_GROUPS_PATH, RESULTS_DIR
 
-
 THREE_HOUR_DB = RESULTS_DIR / "three_hour_nodes.sqlite"
 
 WINDOW_HOURS = 40
@@ -19,11 +18,14 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def load_three_hour_rejected():
     with sqlite3.connect(THREE_HOUR_DB) as conn:
-        df = pd.read_sql_query("""
+        df = pd.read_sql_query(
+            """
             SELECT fingerprint
             FROM three_hour_nodes
             WHERE status = 'rejected'
-        """, conn)
+        """,
+            conn,
+        )
 
     return set(df["fingerprint"])
 
@@ -42,7 +44,8 @@ def load_first40h(conn, fps):
         [(fp,) for fp in fps],
     )
 
-    return pd.read_sql_query(f"""
+    return pd.read_sql_query(
+        f"""
         WITH ranked AS (
             SELECT
                 sd.fingerprint,
@@ -93,7 +96,9 @@ def load_first40h(conn, fps):
         ORDER BY
             sd.fingerprint,
             sd.published
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def extract_first_restarts(df, population):
@@ -118,8 +123,7 @@ def extract_first_restarts(df, population):
         sort=False,
     ):
         group = (
-            group
-            .sort_values("published")
+            group.sort_values("published")
             .drop_duplicates(
                 ["published"],
                 keep="last",
@@ -127,14 +131,9 @@ def extract_first_restarts(df, population):
             .copy()
         )
 
-        group["previous_uptime"] = (
-            group["uptime"].shift()
-        )
+        group["previous_uptime"] = group["uptime"].shift()
 
-        restarts = group[
-            group["uptime"]
-            < group["previous_uptime"]
-        ]
+        restarts = group[group["uptime"] < group["previous_uptime"]]
 
         if restarts.empty:
             continue
@@ -145,91 +144,53 @@ def extract_first_restarts(df, population):
         published = int(row["published"])
         uptime = int(row["uptime"])
 
-        first_published = int(
-            row["first_published"]
-        )
+        first_published = int(row["first_published"])
 
-        first_uptime = int(
-            row["first_uptime"]
-        )
+        first_uptime = int(row["first_uptime"])
 
-        estimated_creation_time = (
-            first_published
-            - first_uptime
-        )
+        estimated_creation_time = first_published - first_uptime
 
-        restart_time = (
-            published
-            - uptime
-        )
+        restart_time = published - uptime
 
-        lifetime_before_first_restart_seconds = (
-            restart_time
-            - estimated_creation_time
-        )
+        lifetime_before_first_restart_seconds = restart_time - estimated_creation_time
 
-        rows.append({
-            "population":
-                population,
-
-            "fingerprint":
-                fp,
-
-            "estimated_creation_time":
-                estimated_creation_time,
-
-            "estimated_creation_utc":
-                pd.to_datetime(
+        rows.append(
+            {
+                "population": population,
+                "fingerprint": fp,
+                "estimated_creation_time": estimated_creation_time,
+                "estimated_creation_utc": pd.to_datetime(
                     estimated_creation_time,
                     unit="s",
                     utc=True,
                 ),
-
-            "first_restart_time":
-                restart_time,
-
-            "first_restart_time_utc":
-                pd.to_datetime(
+                "first_restart_time": restart_time,
+                "first_restart_time_utc": pd.to_datetime(
                     restart_time,
                     unit="s",
                     utc=True,
                 ),
-
-            "lifetime_before_first_restart_seconds":
-                lifetime_before_first_restart_seconds,
-
-            "lifetime_before_first_restart_minutes":
-                (
-                    lifetime_before_first_restart_seconds
-                    / 60
+                "lifetime_before_first_restart_seconds": lifetime_before_first_restart_seconds,
+                "lifetime_before_first_restart_minutes": (
+                    lifetime_before_first_restart_seconds / 60
                 ),
-
-            "lifetime_before_first_restart_hours":
-                (
-                    lifetime_before_first_restart_seconds
-                    / 3600
+                "lifetime_before_first_restart_hours": (
+                    lifetime_before_first_restart_seconds / 3600
                 ),
-
-            "first_descriptor_published_utc":
-                pd.to_datetime(
+                "first_descriptor_published_utc": pd.to_datetime(
                     first_published,
                     unit="s",
                     utc=True,
                 ),
-
-            "first_descriptor_uptime_seconds":
-                first_uptime,
-
-            "restart_descriptor_published_utc":
-                pd.to_datetime(
+                "first_descriptor_uptime_seconds": first_uptime,
+                "restart_descriptor_published_utc": pd.to_datetime(
                     published,
                     unit="s",
                     utc=True,
                 ),
-
-            "restart_descriptor_uptime_seconds":
-                uptime,
-        })
+                "restart_descriptor_uptime_seconds": uptime,
+            }
+        )
 
     return pd.DataFrame(rows)
 
@@ -259,16 +220,10 @@ def create_relative_groups(
     if first_restarts.empty:
         return pd.DataFrame()
 
-    window_seconds = (
-        interval_minutes * 60
-    )
+    window_seconds = interval_minutes * 60
 
-    d = (
-        first_restarts
-        .sort_values(
-            "lifetime_before_first_restart_seconds"
-        )
-        .reset_index(drop=True)
+    d = first_restarts.sort_values("lifetime_before_first_restart_seconds").reset_index(
+        drop=True
     )
 
     raw_groups = []
@@ -277,21 +232,13 @@ def create_relative_groups(
 
     for _, row in d.iterrows():
 
-        relative_time = int(
-            row[
-                "lifetime_before_first_restart_seconds"
-            ]
-        )
+        relative_time = int(row["lifetime_before_first_restart_seconds"])
 
         if not current:
             current = [row]
             group_start = relative_time
 
-        elif (
-            relative_time
-            - group_start
-            <= window_seconds
-        ):
+        elif relative_time - group_start <= window_seconds:
             current.append(row)
 
         else:
@@ -314,96 +261,48 @@ def create_relative_groups(
 
         group_number += 1
 
-        population = (
-            g["population"].iloc[0]
-        )
+        population = g["population"].iloc[0]
 
-        group_id = (
-            f"{population}_{group_number}"
-        )
+        group_id = f"{population}_{group_number}"
 
-        min_seconds = int(
-            g[
-                "lifetime_before_first_restart_seconds"
-            ].min()
-        )
+        min_seconds = int(g["lifetime_before_first_restart_seconds"].min())
 
-        max_seconds = int(
-            g[
-                "lifetime_before_first_restart_seconds"
-            ].max()
-        )
+        max_seconds = int(g["lifetime_before_first_restart_seconds"].max())
 
-        group_size = (
-            g["fingerprint"].nunique()
-        )
+        group_size = g["fingerprint"].nunique()
 
         for row in g.itertuples():
 
-            output.append({
-                "population":
-                    row.population,
-
-                "group":
-                    group_id,
-
-                "group_fingerprints":
-                    group_size,
-
-                "fingerprint":
-                    row.fingerprint,
-
-                "lifetime_before_first_restart_seconds":
-                    int(
-                        row
-                        .lifetime_before_first_restart_seconds
+            output.append(
+                {
+                    "population": row.population,
+                    "group": group_id,
+                    "group_fingerprints": group_size,
+                    "fingerprint": row.fingerprint,
+                    "lifetime_before_first_restart_seconds": int(
+                        row.lifetime_before_first_restart_seconds
                     ),
-
-                "lifetime_before_first_restart_minutes":
-                    float(
-                        row
-                        .lifetime_before_first_restart_minutes
+                    "lifetime_before_first_restart_minutes": float(
+                        row.lifetime_before_first_restart_minutes
                     ),
-
-                "lifetime_before_first_restart_hours":
-                    float(
-                        row
-                        .lifetime_before_first_restart_hours
+                    "lifetime_before_first_restart_hours": float(
+                        row.lifetime_before_first_restart_hours
                     ),
-
-                "group_min_lifetime_hours":
-                    min_seconds / 3600,
-
-                "group_max_lifetime_hours":
-                    max_seconds / 3600,
-
-                "group_span_seconds":
-                    max_seconds - min_seconds,
-
-                "estimated_creation_utc":
-                    row.estimated_creation_utc,
-
-                "first_restart_time_utc":
-                    row.first_restart_time_utc,
-
-                "first_descriptor_published_utc":
-                    row.first_descriptor_published_utc,
-
-                "first_descriptor_uptime_seconds":
-                    int(
-                        row
-                        .first_descriptor_uptime_seconds
+                    "group_min_lifetime_hours": min_seconds / 3600,
+                    "group_max_lifetime_hours": max_seconds / 3600,
+                    "group_span_seconds": max_seconds - min_seconds,
+                    "estimated_creation_utc": row.estimated_creation_utc,
+                    "first_restart_time_utc": row.first_restart_time_utc,
+                    "first_descriptor_published_utc": row.first_descriptor_published_utc,
+                    "first_descriptor_uptime_seconds": int(
+                        row.first_descriptor_uptime_seconds
                     ),
-
-                "restart_descriptor_published_utc":
-                    row.restart_descriptor_published_utc,
-
-                "restart_descriptor_uptime_seconds":
-                    int(
-                        row
-                        .restart_descriptor_uptime_seconds
+                    "restart_descriptor_published_utc": row.restart_descriptor_published_utc,
+                    "restart_descriptor_uptime_seconds": int(
+                        row.restart_descriptor_uptime_seconds
                     ),
-            })
+                }
+            )
 
     if not output:
         return pd.DataFrame()
@@ -417,67 +316,38 @@ def export_scope(
     rejected_fps,
     output_prefix,
 ):
-    matching = matching[
-        matching[
-            "case_fingerprint"
-        ].isin(
-            rejected_fps
-        )
-    ].copy()
+    matching = matching[matching["case_fingerprint"].isin(rejected_fps)].copy()
 
-    rejected_fps = set(
-        matching[
-            "case_fingerprint"
-        ]
-    )
+    rejected_fps = set(matching["case_fingerprint"])
 
-    control_fps = set(
-        matching[
-            "control_fingerprint"
-        ]
-    )
+    control_fps = set(matching["control_fingerprint"])
 
     print("")
     print("=" * 70)
 
-    print(
-        f"{output_prefix.upper()} RELATIVE "
-        f"FIRST-RESTART GROUPING"
-    )
+    print(f"{output_prefix.upper()} RELATIVE " f"FIRST-RESTART GROUPING")
 
     print("=" * 70)
 
-    print(
-        f"Rejected fingerprints: "
-        f"{len(rejected_fps):,}"
-    )
+    print(f"Rejected fingerprints: " f"{len(rejected_fps):,}")
 
-    print(
-        f"Control fingerprints: "
-        f"{len(control_fps):,}"
-    )
+    print(f"Control fingerprints: " f"{len(control_fps):,}")
 
-    print(
-        "Loading rejected descriptors..."
-    )
+    print("Loading rejected descriptors...")
 
     rejected_df = load_first40h(
         conn,
         rejected_fps,
     )
 
-    print(
-        "Loading control descriptors..."
-    )
+    print("Loading control descriptors...")
 
     control_df = load_first40h(
         conn,
         control_fps,
     )
 
-    print(
-        "Extracting first restarts..."
-    )
+    print("Extracting first restarts...")
 
     rejected = extract_first_restarts(
         rejected_df,
@@ -489,32 +359,22 @@ def export_scope(
         "control",
     )
 
-    print(
-        f"Rejected fingerprints with restart: "
-        f"{len(rejected):,}"
-    )
+    print(f"Rejected fingerprints with restart: " f"{len(rejected):,}")
 
-    print(
-        f"Control fingerprints with restart: "
-        f"{len(controls):,}"
-    )
+    print(f"Control fingerprints with restart: " f"{len(controls):,}")
 
     for minutes in GROUP_INTERVALS:
 
         # Rejected grouped only with rejected
-        rejected_groups = (
-            create_relative_groups(
-                rejected,
-                minutes,
-            )
+        rejected_groups = create_relative_groups(
+            rejected,
+            minutes,
         )
 
         # Controls grouped only with controls
-        control_groups = (
-            create_relative_groups(
-                controls,
-                minutes,
-            )
+        control_groups = create_relative_groups(
+            controls,
+            minutes,
         )
 
         groups = pd.concat(
@@ -526,10 +386,9 @@ def export_scope(
         )
 
         output_file = (
-            OUT_DIR
-            / f"{output_prefix}_"
-              f"relative_restart_groups_"
-              f"{minutes}min.csv"
+            OUT_DIR / f"{output_prefix}_"
+            f"relative_restart_groups_"
+            f"{minutes}min.csv"
         )
 
         groups.to_csv(
@@ -538,15 +397,10 @@ def export_scope(
         )
 
         print("")
-        print(
-            f"{minutes}-minute relative groups:"
-        )
+        print(f"{minutes}-minute relative groups:")
 
         if not rejected_groups.empty:
-            print(
-                "  rejected groups: "
-                f"{rejected_groups['group'].nunique():,}"
-            )
+            print("  rejected groups: " f"{rejected_groups['group'].nunique():,}")
 
             print(
                 "  rejected fingerprints: "
@@ -559,10 +413,7 @@ def export_scope(
             )
 
         if not control_groups.empty:
-            print(
-                "  control groups: "
-                f"{control_groups['group'].nunique():,}"
-            )
+            print("  control groups: " f"{control_groups['group'].nunique():,}")
 
             print(
                 "  control fingerprints: "
@@ -574,27 +425,17 @@ def export_scope(
                 f"{control_groups['group_fingerprints'].max():,}"
             )
 
-        print(
-            f"  saved: {output_file}"
-        )
+        print(f"  saved: {output_file}")
 
 
 def run():
-    matching = pd.read_csv(
-        CONTROL_GROUPS_PATH
-    )
+    matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
-    conn = sqlite3.connect(
-        DB_PATH
-    )
+    conn = sqlite3.connect(DB_PATH)
 
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
+    conn.execute("PRAGMA temp_store = MEMORY")
 
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    conn.execute("PRAGMA cache_size = -1000000")
 
     conn.execute("""
         CREATE INDEX IF NOT EXISTS
@@ -626,11 +467,7 @@ def run():
     export_scope(
         conn,
         matching,
-        set(
-            matching[
-                "case_fingerprint"
-            ]
-        ),
+        set(matching["case_fingerprint"]),
         output_prefix="all",
     )
 

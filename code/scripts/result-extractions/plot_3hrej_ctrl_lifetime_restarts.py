@@ -18,19 +18,9 @@ width = 0.35
 
 fig, ax = plt.subplots(figsize=(10, 6))
 
-bars1 = ax.bar(
-    x - width / 2,
-    rejected,
-    width,
-    label="Rejected (3h)"
-)
+bars1 = ax.bar(x - width / 2, rejected, width, label="Rejected (3h)")
 
-bars2 = ax.bar(
-    x + width / 2,
-    controls,
-    width,
-    label="Matched controls"
-)
+bars2 = ax.bar(x + width / 2, controls, width, label="Matched controls")
 
 ax.set_title("Rejected vs Matched Controls")
 ax.set_ylabel("Value")

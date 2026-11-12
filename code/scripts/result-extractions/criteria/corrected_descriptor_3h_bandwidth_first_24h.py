@@ -42,11 +42,14 @@ def ensure_indexes(conn):
 def load_three_hour_rejected():
     conn = sqlite3.connect(THREE_HOUR_DB)
 
-    df = pd.read_sql_query("""
+    df = pd.read_sql_query(
+        """
         SELECT fingerprint
         FROM three_hour_nodes
         WHERE status = 'rejected'
-    """, conn)
+    """,
+        conn,
+    )
 
     conn.close()
 
@@ -90,7 +93,8 @@ def create_first24_table(conn):
 
 
 def load_first24_descriptors(conn):
-    return pd.read_sql_query("""
+    return pd.read_sql_query(
+        """
         SELECT
             d.fingerprint,
             d.published,
@@ -104,11 +108,14 @@ def load_first24_descriptors(conn):
          AND d.published >= w.start_time
          AND d.published <= w.end_time
         ORDER BY d.fingerprint, d.published
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def load_first24_consensus(conn):
-    return pd.read_sql_query("""
+    return pd.read_sql_query(
+        """
         SELECT
             c.fingerprint,
             c.consensus_time,
@@ -121,7 +128,9 @@ def load_first24_consensus(conn):
          AND c.consensus_time <= w.end_time
         WHERE c.bandwidth > 0
         ORDER BY c.fingerprint, c.consensus_time
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def build_descriptor_trajectories(df, metric):
@@ -130,21 +139,11 @@ def build_descriptor_trajectories(df, metric):
     for fp, group in df.groupby("fingerprint", sort=False):
         start = group["start_time"].iloc[0]
 
-        hours = np.floor(
-            (group["published"] - start) / 3600
-        ).astype(int)
+        hours = np.floor((group["published"] - start) / 3600).astype(int)
 
-        s = (
-            pd.Series(group[metric].values, index=hours)
-            .groupby(level=0)
-            .last()
-            / 1000
-        )
+        s = pd.Series(group[metric].values, index=hours).groupby(level=0).last() / 1000
 
-        trajectories[fp] = (
-            s.reindex(range(WINDOW_HOURS + 1))
-            .ffill()
-        )
+        trajectories[fp] = s.reindex(range(WINDOW_HOURS + 1)).ffill()
 
     return trajectories
 
@@ -155,57 +154,35 @@ def build_consensus_trajectories(df):
     for fp, group in df.groupby("fingerprint", sort=False):
         start = group["start_time"].iloc[0]
 
-        hours = np.floor(
-            (group["consensus_time"] - start) / 3600
-        ).astype(int)
+        hours = np.floor((group["consensus_time"] - start) / 3600).astype(int)
 
-        s = (
-            pd.Series(group["bandwidth"].values, index=hours)
-            .groupby(level=0)
-            .median()
-        )
+        s = pd.Series(group["bandwidth"].values, index=hours).groupby(level=0).median()
 
-        trajectories[fp] = s.reindex(
-            range(WINDOW_HOURS + 1)
-        )
+        trajectories[fp] = s.reindex(range(WINDOW_HOURS + 1))
 
     return trajectories
 
 
 def rejected_trajectories(trajectories, rejected_fps):
-    return [
-        trajectories[fp]
-        for fp in rejected_fps
-        if fp in trajectories
-    ]
+    return [trajectories[fp] for fp in rejected_fps if fp in trajectories]
 
 
 def control_trajectories(trajectories, matching, rejected_fps):
     result = []
 
-    grouped = (
-        matching[
-            matching["case_fingerprint"].isin(rejected_fps)
-        ]
-        .groupby("case_fingerprint")
+    grouped = matching[matching["case_fingerprint"].isin(rejected_fps)].groupby(
+        "case_fingerprint"
     )
 
     for _, group in grouped:
         controls = group["control_fingerprint"].unique()
 
-        series = [
-            trajectories[fp]
-            for fp in controls
-            if fp in trajectories
-        ]
+        series = [trajectories[fp] for fp in controls if fp in trajectories]
 
         if not series:
             continue
 
-        result.append(
-            pd.concat(series, axis=1)
-            .median(axis=1)
-        )
+        result.append(pd.concat(series, axis=1).median(axis=1))
 
     return result
 
@@ -288,17 +265,11 @@ def plot_summary(
 
 
 def run_scope(conn, matching, rejected_fps, prefix, title_prefix):
-    matching = matching[
-        matching["case_fingerprint"].isin(rejected_fps)
-    ].copy()
+    matching = matching[matching["case_fingerprint"].isin(rejected_fps)].copy()
 
-    rejected_fps = set(
-        matching["case_fingerprint"]
-    )
+    rejected_fps = set(matching["case_fingerprint"])
 
-    control_fps = set(
-        matching["control_fingerprint"]
-    )
+    control_fps = set(matching["control_fingerprint"])
 
     all_fps = rejected_fps | control_fps
 
@@ -307,47 +278,28 @@ def run_scope(conn, matching, rejected_fps, prefix, title_prefix):
     print(f"Controls: {len(control_fps):,}")
     print(f"Total unique: {len(all_fps):,}")
 
-    create_relevant_fps_table(
-        conn,
-        all_fps
-    )
+    create_relevant_fps_table(conn, all_fps)
 
     create_first24_table(conn)
 
     print("Loading descriptor rows...")
     desc = load_first24_descriptors(conn)
 
-    print(
-        f"Descriptor rows: {len(desc):,}"
-    )
+    print(f"Descriptor rows: {len(desc):,}")
 
     print("Loading consensus rows...")
     consensus = load_first24_consensus(conn)
 
-    print(
-        f"Consensus rows: {len(consensus):,}"
-    )
+    print(f"Consensus rows: {len(consensus):,}")
 
     for metric, title, short_name in DESC_METRICS:
         print(f"Aggregating {metric}...")
 
-        trajectories = (
-            build_descriptor_trajectories(
-                desc,
-                metric
-            )
-        )
+        trajectories = build_descriptor_trajectories(desc, metric)
 
-        rejected = rejected_trajectories(
-            trajectories,
-            rejected_fps
-        )
+        rejected = rejected_trajectories(trajectories, rejected_fps)
 
-        controls = control_trajectories(
-            trajectories,
-            matching,
-            rejected_fps
-        )
+        controls = control_trajectories(trajectories, matching, rejected_fps)
 
         plot_summary(
             rejected,
@@ -360,20 +312,11 @@ def run_scope(conn, matching, rejected_fps, prefix, title_prefix):
 
     print("Aggregating consensus bandwidth...")
 
-    trajectories = build_consensus_trajectories(
-        consensus
-    )
+    trajectories = build_consensus_trajectories(consensus)
 
-    rejected = rejected_trajectories(
-        trajectories,
-        rejected_fps
-    )
+    rejected = rejected_trajectories(trajectories, rejected_fps)
 
-    controls = control_trajectories(
-        trajectories,
-        matching,
-        rejected_fps
-    )
+    controls = control_trajectories(trajectories, matching, rejected_fps)
 
     plot_summary(
         rejected,
@@ -386,29 +329,21 @@ def run_scope(conn, matching, rejected_fps, prefix, title_prefix):
 
 
 def run():
-    matching = pd.read_csv(
-        CONTROL_GROUPS_PATH
-    )
+    matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
     conn = sqlite3.connect(DB_PATH)
 
     ensure_indexes(conn)
 
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
+    conn.execute("PRAGMA temp_store = MEMORY")
 
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    conn.execute("PRAGMA cache_size = -1000000")
 
     # --------------------------------------------------
     # 3h rejected publishers + their controls
     # --------------------------------------------------
 
-    three_hour_rejected = (
-        load_three_hour_rejected()
-    )
+    three_hour_rejected = load_three_hour_rejected()
 
     run_scope(
         conn,
@@ -422,9 +357,7 @@ def run():
     # All rejected + all matched controls
     # --------------------------------------------------
 
-    all_rejected = set(
-        matching["case_fingerprint"]
-    )
+    all_rejected = set(matching["case_fingerprint"])
 
     run_scope(
         conn,
@@ -436,9 +369,7 @@ def run():
 
     conn.close()
 
-    print(
-        f"\nSaved PDFs to: {OUT_DIR}/"
-    )
+    print(f"\nSaved PDFs to: {OUT_DIR}/")
 
 
 if __name__ == "__main__":

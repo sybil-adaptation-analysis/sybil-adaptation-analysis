@@ -1,0 +1,6 @@
+window_minutes,population,population_fingerprints,participating_fingerprints,participation_percentage
+1,rejected_3h,4088,1488,36.399217221135025
+1,rejected_non3h,356,154,43.258426966292134
+1,controls_all,34108,3073,9.009616512255189
+1,controls_3h,22833,2637,11.549073709105242
+1,controls_non3h,11275,436,3.8669623059866964

@@ -13,7 +13,7 @@ OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 def chunks(values, n=500):
     values = list(set(values))
     for i in range(0, len(values), n):
-        yield values[i:i + n]
+        yield values[i : i + n]
 
 
 def load_first36h_descriptors(conn, fps):
@@ -29,7 +29,8 @@ def load_first36h_descriptors(conn, fps):
         [(fp,) for fp in fps],
     )
 
-    return pd.read_sql_query(f"""
+    return pd.read_sql_query(
+        f"""
         WITH first_seen AS (
             SELECT
                 sd.fingerprint,
@@ -58,7 +59,9 @@ def load_first36h_descriptors(conn, fps):
         ORDER BY
             sd.fingerprint,
             sd.published
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def restart_counts(df):
@@ -69,10 +72,7 @@ def restart_counts(df):
 
         previous = group["uptime"].shift()
 
-        restarts = (
-            (group["uptime"] < previous)
-            .sum()
-        )
+        restarts = (group["uptime"] < previous).sum()
 
         result[fp] = int(restarts)
 
@@ -104,13 +104,9 @@ def control_case_counts(matching, control_counts):
 def run():
     matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
-    rejected_fps = set(
-        matching["case_fingerprint"]
-    )
+    rejected_fps = set(matching["case_fingerprint"])
 
-    control_fps = set(
-        matching["control_fingerprint"]
-    )
+    control_fps = set(matching["control_fingerprint"])
 
     conn = sqlite3.connect(DB_PATH)
 
@@ -122,46 +118,27 @@ def run():
     conn.commit()
 
     print("Loading rejected first 40h...")
-    rejected_df = load_first36h_descriptors(
-        conn,
-        rejected_fps
-    )
+    rejected_df = load_first36h_descriptors(conn, rejected_fps)
 
     print("Loading controls first 40h...")
-    control_df = load_first36h_descriptors(
-        conn,
-        control_fps
-    )
+    control_df = load_first36h_descriptors(conn, control_fps)
 
     conn.close()
 
-    rejected_counts = restart_counts(
-        rejected_df
-    )
+    rejected_counts = restart_counts(rejected_df)
 
-    control_counts = restart_counts(
-        control_df
-    )
+    control_counts = restart_counts(control_df)
 
     rejected = pd.Series(
-        [
-            rejected_counts[fp]
-            for fp in rejected_fps
-            if fp in rejected_counts
-        ],
+        [rejected_counts[fp] for fp in rejected_fps if fp in rejected_counts],
         dtype=float,
     )
 
-    controls = control_case_counts(
-        matching,
-        control_counts
-    )
+    controls = control_case_counts(matching, control_counts)
 
     lines = []
 
-    lines.append(
-        "RESTARTS DURING FIRST 40 HOURS"
-    )
+    lines.append("RESTARTS DURING FIRST 40 HOURS")
     lines.append("=" * 50)
 
     for name, values in [
@@ -172,9 +149,7 @@ def run():
         lines.append(name)
         lines.append("-" * 30)
 
-        lines.append(
-            f"Relays/cases: {len(values):,}"
-        )
+        lines.append(f"Relays/cases: {len(values):,}")
 
         lines.append(
             f"At least one restart: "
@@ -182,25 +157,13 @@ def run():
             f"({(values > 0).mean() * 100:.2f}%)"
         )
 
-        lines.append(
-            f"Mean restart count: "
-            f"{values.mean():.3f}"
-        )
+        lines.append(f"Mean restart count: " f"{values.mean():.3f}")
 
-        lines.append(
-            f"Median restart count: "
-            f"{values.median():.3f}"
-        )
+        lines.append(f"Median restart count: " f"{values.median():.3f}")
 
-        lines.append(
-            f"Maximum restart count: "
-            f"{values.max():.0f}"
-        )
+        lines.append(f"Maximum restart count: " f"{values.max():.0f}")
 
-        dist = (
-            values.value_counts()
-            .sort_index()
-        )
+        dist = values.value_counts().sort_index()
 
         lines.append("")
         lines.append("Restart count distribution:")

@@ -3,21 +3,16 @@ from pathlib import Path
 
 import pandas as pd
 
-#from config import DB_PATH, CONTROL_GROUPS_PATH
+# from config import DB_PATH, CONTROL_GROUPS_PATH
 
 DB_PATH = "../tor_2018_2026_full.sqlite"
 CONTROL_GROUPS_PATH = "../control_groups_2018-2026_min5.csv"
-GROUPS_FILE = Path(
-    "../restart-analysis/all_restart_groups_5min.csv"
-)
+GROUPS_FILE = Path("../restart-analysis/all_restart_groups_1min.csv")
 
 OUT_DIR = Path(".")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-OUT_FILE = (
-    OUT_DIR
-    / "potentially_missed_restart_relays_5min.csv"
-)
+OUT_FILE = OUT_DIR / "potentially_missed_restart_relays_1min.csv"
 
 MIN_GROUP_SIZE = 10
 
@@ -26,8 +21,7 @@ def load_target_groups():
     df = pd.read_csv(GROUPS_FILE)
 
     df = df[
-        (df["population"] == "rejected")
-        & (df["group_fingerprints"] > MIN_GROUP_SIZE)
+        (df["population"] == "rejected") & (df["group_fingerprints"] > MIN_GROUP_SIZE)
     ].copy()
 
     df["restart_time_utc"] = pd.to_datetime(
@@ -48,70 +42,41 @@ def load_target_groups():
     groups = []
 
     for group_id, g in df.groupby("group"):
-        start = int(
-            g["group_start_utc"]
-            .iloc[0]
-            .timestamp()
-        )
+        start = int(g["group_start_utc"].iloc[0].timestamp())
 
-        end = int(
-            g["group_end_utc"]
-            .iloc[0]
-            .timestamp()
-        )
+        end = int(g["group_end_utc"].iloc[0].timestamp())
 
-        groups.append({
-            "group":
-                group_id,
-
-            "original_group_fingerprints":
-                g["fingerprint"].nunique(),
-
-            "start":
-                start,
-
-            "end":
-                end,
-
-            "start_utc":
-                pd.to_datetime(
+        groups.append(
+            {
+                "group": group_id,
+                "original_group_fingerprints": g["fingerprint"].nunique(),
+                "start": start,
+                "end": end,
+                "start_utc": pd.to_datetime(
                     start,
                     unit="s",
                     utc=True,
                 ),
-
-            "end_utc":
-                pd.to_datetime(
+                "end_utc": pd.to_datetime(
                     end,
                     unit="s",
                     utc=True,
                 ),
+                "existing_fingerprints": set(g["fingerprint"]),
+            }
+        )
 
-            "existing_fingerprints":
-                set(g["fingerprint"]),
-        })
-
-    groups.sort(
-        key=lambda x: x["start"]
-    )
+    groups.sort(key=lambda x: x["start"])
 
     return groups
 
 
 def load_control_info():
-    matching = pd.read_csv(
-        CONTROL_GROUPS_PATH
-    )
+    matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
     control_cases = (
-        matching
-        .groupby("control_fingerprint")[
-            "case_fingerprint"
-        ]
-        .agg(
-            lambda x:
-            sorted(set(x))
-        )
+        matching.groupby("control_fingerprint")["case_fingerprint"]
+        .agg(lambda x: sorted(set(x)))
         .to_dict()
     )
 
@@ -124,10 +89,7 @@ def load_rejected_fingerprints(conn):
         FROM rejected_fingerprints
     """)
 
-    return {
-        row[0]
-        for row in rows
-    }
+    return {row[0] for row in rows}
 
 
 def matching_groups(
@@ -150,11 +112,7 @@ def matching_groups(
         if restart_time < group["start"]:
             break
 
-        if (
-            group["start"]
-            <= restart_time
-            <= group["end"]
-        ):
+        if group["start"] <= restart_time <= group["end"]:
             matches.append(group)
 
     return matches
@@ -166,15 +124,9 @@ def scan_global_restarts(
     control_cases,
     rejected_fps,
 ):
-    overall_start = min(
-        g["start"]
-        for g in groups
-    )
+    overall_start = min(g["start"] for g in groups)
 
-    overall_end = max(
-        g["end"]
-        for g in groups
-    )
+    overall_end = max(g["end"] for g in groups)
 
     output = []
 
@@ -227,28 +179,16 @@ def scan_global_restarts(
         # Match behaviour of previous scripts:
         # duplicate descriptor publication timestamps
         # are not treated as separate observations.
-        if (
-            previous_published is not None
-            and published == previous_published
-        ):
+        if previous_published is not None and published == previous_published:
             previous_uptime = uptime
             continue
 
-        if (
-            previous_uptime is not None
-            and uptime < previous_uptime
-        ):
+        if previous_uptime is not None and uptime < previous_uptime:
             restart_events += 1
 
-            restart_time = (
-                published - uptime
-            )
+            restart_time = published - uptime
 
-            if (
-                overall_start
-                <= restart_time
-                <= overall_end
-            ):
+            if overall_start <= restart_time <= overall_end:
                 matched_groups = matching_groups(
                     restart_time,
                     groups,
@@ -256,135 +196,73 @@ def scan_global_restarts(
 
                 if matched_groups:
 
-                    estimated_creation = (
-                        first_published
-                        - first_uptime
-                    )
+                    estimated_creation = first_published - first_uptime
 
-                    lifetime_seconds = (
-                        restart_time
-                        - estimated_creation
-                    )
+                    lifetime_seconds = restart_time - estimated_creation
 
-                    cases = control_cases.get(
-                        fingerprint,
-                        []
-                    )
+                    cases = control_cases.get(fingerprint, [])
 
                     for group in matched_groups:
 
                         # Skip relays already belonging
                         # to the original rejected group.
-                        if (
-                            fingerprint
-                            in group[
-                                "existing_fingerprints"
-                            ]
-                        ):
+                        if fingerprint in group["existing_fingerprints"]:
                             continue
 
-                        output.append({
-                            "group":
-                                group["group"],
-
-                            "original_group_fingerprints":
-                                group[
+                        output.append(
+                            {
+                                "group": group["group"],
+                                "original_group_fingerprints": group[
                                     "original_group_fingerprints"
                                 ],
-
-                            "fingerprint":
-                                fingerprint,
-
-                            "candidate_restart_time_utc":
-                                pd.to_datetime(
+                                "fingerprint": fingerprint,
+                                "candidate_restart_time_utc": pd.to_datetime(
                                     restart_time,
                                     unit="s",
                                     utc=True,
                                 ),
-
-                            "group_window_start_utc":
-                                group["start_utc"],
-
-                            "group_window_end_utc":
-                                group["end_utc"],
-
-                            "group_window_span_seconds":
-                                (
-                                    group["end"]
-                                    - group["start"]
+                                "group_window_start_utc": group["start_utc"],
+                                "group_window_end_utc": group["end_utc"],
+                                "group_window_span_seconds": (
+                                    group["end"] - group["start"]
                                 ),
-
-                            "seconds_after_group_start":
-                                (
-                                    restart_time
-                                    - group["start"]
+                                "seconds_after_group_start": (
+                                    restart_time - group["start"]
                                 ),
-
-                            "seconds_before_group_end":
-                                (
-                                    group["end"]
-                                    - restart_time
+                                "seconds_before_group_end": (
+                                    group["end"] - restart_time
                                 ),
-
-                            "descriptor_published_utc":
-                                pd.to_datetime(
+                                "descriptor_published_utc": pd.to_datetime(
                                     published,
                                     unit="s",
                                     utc=True,
                                 ),
-
-                            "descriptor_uptime_seconds":
-                                uptime,
-
-                            "previous_descriptor_uptime_seconds":
-                                previous_uptime,
-
-                            "estimated_creation_utc":
-                                pd.to_datetime(
+                                "descriptor_uptime_seconds": uptime,
+                                "previous_descriptor_uptime_seconds": previous_uptime,
+                                "estimated_creation_utc": pd.to_datetime(
                                     estimated_creation,
                                     unit="s",
                                     utc=True,
                                 ),
-
-                            "lifetime_before_restart_seconds":
-                                lifetime_seconds,
-
-                            "lifetime_before_restart_hours":
-                                lifetime_seconds / 3600,
-
-                            "is_control":
-                                bool(cases),
-
-                            "matched_control_for_count":
-                                len(cases),
-
-                            "matched_control_for_cases":
-                                ";".join(cases),
-
-                            "is_rejected":
-                                (
-                                    fingerprint
-                                    in rejected_fps
-                                ),
-                        })
+                                "lifetime_before_restart_seconds": lifetime_seconds,
+                                "lifetime_before_restart_hours": lifetime_seconds
+                                / 3600,
+                                "is_control": bool(cases),
+                                "matched_control_for_count": len(cases),
+                                "matched_control_for_cases": ";".join(cases),
+                                "is_rejected": (fingerprint in rejected_fps),
+                            }
+                        )
 
         previous_uptime = uptime
         previous_published = published
 
         if scanned % 1_000_000 == 0:
-            print(
-                f"Scanned {scanned:,} descriptors..."
-            )
+            print(f"Scanned {scanned:,} descriptors...")
 
-    print(
-        f"Descriptors scanned: "
-        f"{scanned:,}"
-    )
+    print(f"Descriptors scanned: " f"{scanned:,}")
 
-    print(
-        f"Restart events detected: "
-        f"{restart_events:,}"
-    )
+    print(f"Restart events detected: " f"{restart_events:,}")
 
     return pd.DataFrame(output)
 
@@ -393,22 +271,14 @@ def main():
     groups = load_target_groups()
 
     print(
-        f"Rejected groups with >"
-        f"{MIN_GROUP_SIZE} fingerprints: "
-        f"{len(groups):,}"
+        f"Rejected groups with >" f"{MIN_GROUP_SIZE} fingerprints: " f"{len(groups):,}"
     )
 
-    conn = sqlite3.connect(
-        DB_PATH
-    )
+    conn = sqlite3.connect(DB_PATH)
 
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
+    conn.execute("PRAGMA temp_store = MEMORY")
 
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    conn.execute("PRAGMA cache_size = -1000000")
 
     conn.execute("""
         CREATE INDEX IF NOT EXISTS
@@ -422,15 +292,9 @@ def main():
 
     conn.commit()
 
-    control_cases = (
-        load_control_info()
-    )
+    control_cases = load_control_info()
 
-    rejected_fps = (
-        load_rejected_fingerprints(
-            conn
-        )
-    )
+    rejected_fps = load_rejected_fingerprints(conn)
 
     result = scan_global_restarts(
         conn,
@@ -442,9 +306,7 @@ def main():
     conn.close()
 
     if result.empty:
-        print(
-            "No potentially missed relays found."
-        )
+        print("No potentially missed relays found.")
 
         result.to_csv(
             OUT_FILE,
@@ -453,22 +315,18 @@ def main():
 
         return
 
-    result = (
-        result
-        .drop_duplicates(
-            [
-                "group",
-                "fingerprint",
-                "candidate_restart_time_utc",
-            ]
-        )
-        .sort_values(
-            [
-                "group",
-                "candidate_restart_time_utc",
-                "fingerprint",
-            ]
-        )
+    result = result.drop_duplicates(
+        [
+            "group",
+            "fingerprint",
+            "candidate_restart_time_utc",
+        ]
+    ).sort_values(
+        [
+            "group",
+            "candidate_restart_time_utc",
+            "fingerprint",
+        ]
     )
 
     result.to_csv(
@@ -477,35 +335,24 @@ def main():
     )
 
     print("")
-    print(
-        "Potentially missed fingerprint/group "
-        f"matches: {len(result):,}"
-    )
+    print("Potentially missed fingerprint/group " f"matches: {len(result):,}")
 
     print(
         "Unique potentially missed fingerprints: "
         f"{result['fingerprint'].nunique():,}"
     )
 
-    print(
-        "Of these, matched controls: "
-        f"{result.loc[
+    print("Of these, matched controls: " f"{result.loc[
             result['is_control'],
             'fingerprint'
-        ].nunique():,}"
-    )
+        ].nunique():,}")
 
-    print(
-        "Of these, rejected fingerprints: "
-        f"{result.loc[
+    print("Of these, rejected fingerprints: " f"{result.loc[
             result['is_rejected'],
             'fingerprint'
-        ].nunique():,}"
-    )
+        ].nunique():,}")
 
-    print(
-        f"Saved: {OUT_FILE}"
-    )
+    print(f"Saved: {OUT_FILE}")
 
 
 if __name__ == "__main__":

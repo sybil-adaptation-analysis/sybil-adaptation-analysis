@@ -28,12 +28,7 @@ def to_24(ip):
         if addr.version != 4:
             return None
 
-        return str(
-            ipaddress.ip_network(
-                f"{addr}/12",
-                strict=False
-            )
-        )
+        return str(ipaddress.ip_network(f"{addr}/12", strict=False))
 
     except ValueError:
         return None
@@ -46,14 +41,10 @@ def run():
     rejected = pd.DataFrame(data["fingerprints"])
 
     # Avoid duplicate entries for the same FP/month.
-    rejected = rejected.drop_duplicates(
-        ["fingerprint", "year", "month"]
-    )
+    rejected = rejected.drop_duplicates(["fingerprint", "year", "month"])
 
     month_counts = (
-        rejected
-        .groupby(["year", "month"])
-        ["fingerprint"]
+        rejected.groupby(["year", "month"])["fingerprint"]
         .nunique()
         .sort_values(ascending=False)
         .head(TOP_MONTHS)
@@ -63,24 +54,18 @@ def run():
 
     output = []
 
-    output.append(
-        "MOST PROMINENT /12 PREFIXES IN LARGE REJECTION MONTHS"
-    )
+    output.append("MOST PROMINENT /12 PREFIXES IN LARGE REJECTION MONTHS")
     output.append("=" * 65)
 
     for (year, month), rejected_count in month_counts.items():
 
         fps = rejected.loc[
-            (rejected["year"] == year)
-            & (rejected["month"] == month),
-            "fingerprint"
+            (rejected["year"] == year) & (rejected["month"] == month), "fingerprint"
         ].unique()
 
         start, end = month_bounds(year, month)
 
-        conn.execute(
-            "DROP TABLE IF EXISTS temp_month_fps"
-        )
+        conn.execute("DROP TABLE IF EXISTS temp_month_fps")
 
         conn.execute("""
             CREATE TEMP TABLE temp_month_fps (
@@ -88,13 +73,11 @@ def run():
             )
         """)
 
-        conn.executemany(
-            "INSERT INTO temp_month_fps VALUES (?)",
-            [(fp,) for fp in fps]
-        )
+        conn.executemany("INSERT INTO temp_month_fps VALUES (?)", [(fp,) for fp in fps])
 
         # Latest descriptor in the rejection month for each fingerprint.
-        df = pd.read_sql_query("""
+        df = pd.read_sql_query(
+            """
             SELECT
                 sd.fingerprint,
                 sd.ipv4_address,
@@ -109,16 +92,15 @@ def run():
               AND sd.ipv4_address IS NOT NULL
 
             ORDER BY sd.fingerprint, sd.published
-        """, conn, params=[start, end])
+        """,
+            conn,
+            params=[start, end],
+        )
 
         if df.empty:
             continue
 
-        df = (
-            df.sort_values("published")
-            .groupby("fingerprint")
-            .tail(1)
-        )
+        df = df.sort_values("published").groupby("fingerprint").tail(1)
 
         df["prefix_24"] = df["ipv4_address"].apply(to_24)
         df = df.dropna(subset=["prefix_24"])
@@ -129,10 +111,7 @@ def run():
                 fingerprints=("fingerprint", "nunique"),
                 unique_ips=("ipv4_address", "nunique"),
             )
-            .sort_values(
-                ["fingerprints", "unique_ips"],
-                ascending=False
-            )
+            .sort_values(["fingerprints", "unique_ips"], ascending=False)
             .head(TOP_PREFIXES)
             .reset_index()
         )
@@ -146,15 +125,11 @@ def run():
 
         output.append("-" * 65)
 
-        output.append(
-            prefixes.to_string(index=False)
-        )
+        output.append(prefixes.to_string(index=False))
 
     conn.close()
 
-    OUT_FILE.write_text(
-        "\n".join(output)
-    )
+    OUT_FILE.write_text("\n".join(output))
 
     print(f"Saved: {OUT_FILE}")
 

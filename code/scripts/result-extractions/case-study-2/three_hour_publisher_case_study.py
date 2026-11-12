@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 DB_PATH = Path("../tor_2018_2026_full.sqlite")
 
 CONTROL_GROUPS_PATH = Path("../control_groups_2018-2026_min5.csv")
@@ -21,23 +20,22 @@ SHORT_LIVED_HOURS = 24
 def load_populations():
     matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
-    rejected = set(
-        matching["case_fingerprint"].dropna().unique()
-    )
+    rejected = set(matching["case_fingerprint"].dropna().unique())
 
-    controls = set(
-        matching["control_fingerprint"].dropna().unique()
-    )
+    controls = set(matching["control_fingerprint"].dropna().unique())
 
     return rejected, controls
 
 
 def load_three_hour_publishers():
     with sqlite3.connect(THREE_HOUR_DB) as conn:
-        df = pd.read_sql_query("""
+        df = pd.read_sql_query(
+            """
             SELECT DISTINCT fingerprint
             FROM three_hour_nodes
-        """, conn)
+        """,
+            conn,
+        )
 
     return set(df["fingerprint"])
 
@@ -66,7 +64,8 @@ def load_descriptor_lifetimes(conn):
         last observed descriptor publication - estimated creation
     """
 
-    return pd.read_sql_query("""
+    return pd.read_sql_query(
+        """
         WITH bounds AS (
             SELECT
                 sd.fingerprint,
@@ -118,7 +117,9 @@ def load_descriptor_lifetimes(conn):
                 AS estimated_lifetime_seconds
 
         FROM first_descriptor
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def load_consensus_data(conn):
@@ -127,7 +128,8 @@ def load_consensus_data(conn):
     counts for each Guard/Exit role.
     """
 
-    return pd.read_sql_query("""
+    return pd.read_sql_query(
+        """
         SELECT
             cs.fingerprint,
 
@@ -178,7 +180,9 @@ def load_consensus_data(conn):
           ON r.fingerprint = cs.fingerprint
 
         GROUP BY cs.fingerprint
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def dominant_role(row):
@@ -189,10 +193,7 @@ def dominant_role(row):
         "Guard+Exit": row["guard_exit_count"],
     }
 
-    roles = {
-        k: 0 if pd.isna(v) else v
-        for k, v in roles.items()
-    }
+    roles = {k: 0 if pd.isna(v) else v for k, v in roles.items()}
 
     if sum(roles.values()) == 0:
         return "Unknown"
@@ -216,9 +217,7 @@ def build_dataset(
         how="left",
     )
 
-    df["is_three_hour"] = (
-        df["fingerprint"].isin(three_hour)
-    )
+    df["is_three_hour"] = df["fingerprint"].isin(three_hour)
 
     def population(fp):
         if fp in rejected:
@@ -229,40 +228,23 @@ def build_dataset(
 
         return "other"
 
-    df["population"] = (
-        df["fingerprint"].map(population)
-    )
+    df["population"] = df["fingerprint"].map(population)
 
-    df["estimated_lifetime_hours"] = (
-        df["estimated_lifetime_seconds"]
-        / 3600
-    )
+    df["estimated_lifetime_hours"] = df["estimated_lifetime_seconds"] / 3600
 
-    df["estimated_lifetime_days"] = (
-        df["estimated_lifetime_seconds"]
-        / 86400
-    )
+    df["estimated_lifetime_days"] = df["estimated_lifetime_seconds"] / 86400
 
-    df["short_lived"] = (
-        df["estimated_lifetime_hours"]
-        <= SHORT_LIVED_HOURS
-    )
+    df["short_lived"] = df["estimated_lifetime_hours"] <= SHORT_LIVED_HOURS
 
     df["consensus_lifetime_hours"] = (
-        df["last_consensus"]
-        - df["first_consensus"]
+        df["last_consensus"] - df["first_consensus"]
     ) / 3600
 
-    df["consensus_lifetime_days"] = (
-        df["consensus_lifetime_hours"]
-        / 24
-    )
+    df["consensus_lifetime_days"] = df["consensus_lifetime_hours"] / 24
 
-    df["dominant_role"] = (
-        df.apply(
-            dominant_role,
-            axis=1,
-        )
+    df["dominant_role"] = df.apply(
+        dominant_role,
+        axis=1,
     )
 
     return df
@@ -285,29 +267,17 @@ def add_population_summary(
 
     total = len(df)
 
-    publishers = df[
-        df["is_three_hour"]
-    ]
+    publishers = df[df["is_three_hour"]]
 
-    non_publishers = df[
-        ~df["is_three_hour"]
-    ]
+    non_publishers = df[~df["is_three_hour"]]
 
-    short = df[
-        df["short_lived"]
-    ]
+    short = df[df["short_lived"]]
 
-    short_3h = publishers[
-        publishers["short_lived"]
-    ]
+    short_3h = publishers[publishers["short_lived"]]
 
-    short_non3h = non_publishers[
-        non_publishers["short_lived"]
-    ]
+    short_non3h = non_publishers[non_publishers["short_lived"]]
 
-    lines.append(
-        f"Relays: {total:,}"
-    )
+    lines.append(f"Relays: {total:,}")
 
     lines.append(
         f"3h publishers: "
@@ -317,50 +287,32 @@ def add_population_summary(
 
     lines.append("")
 
-    lines.append(
-        "Estimated lifetime of ALL relays:"
-    )
+    lines.append("Estimated lifetime of ALL relays:")
+
+    lines.append(f"  mean: " f"{df['estimated_lifetime_days'].mean():.2f} days")
+
+    lines.append(f"  median: " f"{df['estimated_lifetime_days'].median():.2f} days")
+
+    lines.append("")
+
+    lines.append("Estimated lifetime of 3h publishers:")
+
+    lines.append(f"  mean: " f"{publishers['estimated_lifetime_days'].mean():.2f} days")
 
     lines.append(
-        f"  mean: "
-        f"{df['estimated_lifetime_days'].mean():.2f} days"
-    )
-
-    lines.append(
-        f"  median: "
-        f"{df['estimated_lifetime_days'].median():.2f} days"
+        f"  median: " f"{publishers['estimated_lifetime_days'].median():.2f} days"
     )
 
     lines.append("")
 
+    lines.append("Estimated lifetime of non-3h publishers:")
+
     lines.append(
-        "Estimated lifetime of 3h publishers:"
+        f"  mean: " f"{non_publishers['estimated_lifetime_days'].mean():.2f} days"
     )
 
     lines.append(
-        f"  mean: "
-        f"{publishers['estimated_lifetime_days'].mean():.2f} days"
-    )
-
-    lines.append(
-        f"  median: "
-        f"{publishers['estimated_lifetime_days'].median():.2f} days"
-    )
-
-    lines.append("")
-
-    lines.append(
-        "Estimated lifetime of non-3h publishers:"
-    )
-
-    lines.append(
-        f"  mean: "
-        f"{non_publishers['estimated_lifetime_days'].mean():.2f} days"
-    )
-
-    lines.append(
-        f"  median: "
-        f"{non_publishers['estimated_lifetime_days'].median():.2f} days"
+        f"  median: " f"{non_publishers['estimated_lifetime_days'].median():.2f} days"
     )
 
     lines.append("")
@@ -399,17 +351,10 @@ def add_role_summary(
 
     total = len(df)
 
-    roles = (
-        df["dominant_role"]
-        .value_counts()
-    )
+    roles = df["dominant_role"].value_counts()
 
     for role, count in roles.items():
-        lines.append(
-            f"{role:12s}: "
-            f"{count:6,} "
-            f"({pct(count, total):6.2f}%)"
-        )
+        lines.append(f"{role:12s}: " f"{count:6,} " f"({pct(count, total):6.2f}%)")
 
     lines.append("")
 
@@ -418,63 +363,32 @@ def main():
     rejected, controls = load_populations()
     three_hour = load_three_hour_publishers()
 
-    relevant = (
-        rejected
-        | controls
-        | three_hour
-    )
+    relevant = rejected | controls | three_hour
 
-    print(
-        f"Rejected relays: "
-        f"{len(rejected):,}"
-    )
+    print(f"Rejected relays: " f"{len(rejected):,}")
 
-    print(
-        f"Unique controls: "
-        f"{len(controls):,}"
-    )
+    print(f"Unique controls: " f"{len(controls):,}")
 
-    print(
-        f"All 3h publishers: "
-        f"{len(three_hour):,}"
-    )
+    print(f"All 3h publishers: " f"{len(three_hour):,}")
 
-    conn = sqlite3.connect(
-        DB_PATH
-    )
+    conn = sqlite3.connect(DB_PATH)
 
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
+    conn.execute("PRAGMA temp_store = MEMORY")
 
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    conn.execute("PRAGMA cache_size = -1000000")
 
     create_relevant_table(
         conn,
         relevant,
     )
 
-    print(
-        "Loading descriptor lifetimes..."
-    )
+    print("Loading descriptor lifetimes...")
 
-    descriptors = (
-        load_descriptor_lifetimes(
-            conn
-        )
-    )
+    descriptors = load_descriptor_lifetimes(conn)
 
-    print(
-        "Loading consensus roles/lifetimes..."
-    )
+    print("Loading consensus roles/lifetimes...")
 
-    consensus = (
-        load_consensus_data(
-            conn
-        )
-    )
+    consensus = load_consensus_data(conn)
 
     conn.close()
 
@@ -501,49 +415,30 @@ def main():
         "dominant_role",
     ]
 
-    df[
-        relay_columns
-    ].to_csv(
+    df[relay_columns].to_csv(
         RELAY_FILE,
         index=False,
     )
 
-    rejected_df = df[
-        df["population"] == "rejected"
-    ]
+    rejected_df = df[df["population"] == "rejected"]
 
-    control_df = df[
-        df["population"] == "control"
-    ]
+    control_df = df[df["population"] == "control"]
 
-    all_3h = df[
-        df["is_three_hour"]
-    ]
+    all_3h = df[df["is_three_hour"]]
 
-    rejected_3h = all_3h[
-        all_3h["population"] == "rejected"
-    ]
+    rejected_3h = all_3h[all_3h["population"] == "rejected"]
 
-    control_3h = all_3h[
-        all_3h["population"] == "control"
-    ]
+    control_3h = all_3h[all_3h["population"] == "control"]
 
-    other_3h = all_3h[
-        all_3h["population"] == "other"
-    ]
+    other_3h = all_3h[all_3h["population"] == "other"]
 
     lines = []
 
-    lines.append(
-        "CASE STUDY: 3-HOUR DESCRIPTOR PUBLISHERS"
-    )
+    lines.append("CASE STUDY: 3-HOUR DESCRIPTOR PUBLISHERS")
 
     lines.append("=" * 70)
 
-    lines.append(
-        f"Short-lived threshold: "
-        f"{SHORT_LIVED_HOURS} hours"
-    )
+    lines.append(f"Short-lived threshold: " f"{SHORT_LIVED_HOURS} hours")
 
     lines.append(
         "Lifetime definition: estimated process start "
@@ -557,26 +452,14 @@ def main():
     # Percentage of rejected / controls that are 3h
     # ==================================================
 
-    lines.append(
-        "1. HOW COMMON ARE 3H PUBLISHERS?"
-    )
+    lines.append("1. HOW COMMON ARE 3H PUBLISHERS?")
     lines.append("=" * 70)
 
-    rejected_3h_count = (
-        rejected_df[
-            "is_three_hour"
-        ].sum()
-    )
+    rejected_3h_count = rejected_df["is_three_hour"].sum()
 
-    control_3h_count = (
-        control_df[
-            "is_three_hour"
-        ].sum()
-    )
+    control_3h_count = control_df["is_three_hour"].sum()
 
-    lines.append(
-        "Rejected:"
-    )
+    lines.append("Rejected:")
 
     lines.append(
         f"  {rejected_3h_count:,} / "
@@ -585,9 +468,7 @@ def main():
         f"are 3h publishers"
     )
 
-    lines.append(
-        "Controls:"
-    )
+    lines.append("Controls:")
 
     lines.append(
         f"  {control_3h_count:,} / "
@@ -602,9 +483,7 @@ def main():
     # Lifetime comparison
     # ==================================================
 
-    lines.append(
-        "2. LIFETIME AND SHORT-LIVED RELAYS"
-    )
+    lines.append("2. LIFETIME AND SHORT-LIVED RELAYS")
     lines.append("=" * 70)
 
     add_population_summary(
@@ -623,24 +502,17 @@ def main():
     # All 3h publisher lifetime
     # ==================================================
 
-    lines.append(
-        "3. ALL 3H PUBLISHERS"
-    )
+    lines.append("3. ALL 3H PUBLISHERS")
     lines.append("=" * 70)
 
+    lines.append(f"Total 3h publishers analysed: " f"{len(all_3h):,}")
+
     lines.append(
-        f"Total 3h publishers analysed: "
-        f"{len(all_3h):,}"
+        f"Mean lifetime: " f"{all_3h['estimated_lifetime_days'].mean():.2f} days"
     )
 
     lines.append(
-        f"Mean lifetime: "
-        f"{all_3h['estimated_lifetime_days'].mean():.2f} days"
-    )
-
-    lines.append(
-        f"Median lifetime: "
-        f"{all_3h['estimated_lifetime_days'].median():.2f} days"
+        f"Median lifetime: " f"{all_3h['estimated_lifetime_days'].median():.2f} days"
     )
 
     lines.append(
@@ -659,13 +531,10 @@ def main():
     ]:
         lines.append(name + ":")
 
-        lines.append(
-            f"  relays: {len(subset):,}"
-        )
+        lines.append(f"  relays: {len(subset):,}")
 
         lines.append(
-            f"  mean lifetime: "
-            f"{subset['estimated_lifetime_days'].mean():.2f} days"
+            f"  mean lifetime: " f"{subset['estimated_lifetime_days'].mean():.2f} days"
         )
 
         lines.append(
@@ -687,18 +556,12 @@ def main():
     # rejected status?
     # ==================================================
 
-    lines.append(
-        "4. SHORT-LIVED: REJECTED VS CONTROL"
-    )
+    lines.append("4. SHORT-LIVED: REJECTED VS CONTROL")
     lines.append("=" * 70)
 
-    rejected_short = (
-        rejected_df["short_lived"].sum()
-    )
+    rejected_short = rejected_df["short_lived"].sum()
 
-    control_short = (
-        control_df["short_lived"].sum()
-    )
+    control_short = control_df["short_lived"].sum()
 
     lines.append(
         f"Rejected short-lived: "
@@ -716,9 +579,7 @@ def main():
 
     lines.append("")
 
-    lines.append(
-        "Among 3h publishers:"
-    )
+    lines.append("Among 3h publishers:")
 
     lines.append(
         f"  rejected short-lived: "
@@ -740,9 +601,7 @@ def main():
     # Roles
     # ==================================================
 
-    lines.append(
-        "5. DOMINANT ROLES OF 3H PUBLISHERS"
-    )
+    lines.append("5. DOMINANT ROLES OF 3H PUBLISHERS")
     lines.append("=" * 70)
 
     add_role_summary(
@@ -773,9 +632,7 @@ def main():
     # Consensus lifetime as validation
     # ==================================================
 
-    lines.append(
-        "6. CONSENSUS-OBSERVED LIFETIME CHECK"
-    )
+    lines.append("6. CONSENSUS-OBSERVED LIFETIME CHECK")
     lines.append("=" * 70)
 
     for name, subset in [
@@ -783,26 +640,13 @@ def main():
         ("Rejected 3h", rejected_3h),
         ("Control 3h", control_3h),
     ]:
-        values = (
-            subset[
-                "consensus_lifetime_days"
-            ]
-            .dropna()
-        )
+        values = subset["consensus_lifetime_days"].dropna()
 
-        lines.append(
-            f"{name}:"
-        )
+        lines.append(f"{name}:")
 
-        lines.append(
-            f"  mean: "
-            f"{values.mean():.2f} days"
-        )
+        lines.append(f"  mean: " f"{values.mean():.2f} days")
 
-        lines.append(
-            f"  median: "
-            f"{values.median():.2f} days"
-        )
+        lines.append(f"  median: " f"{values.median():.2f} days")
 
     text = "\n".join(lines)
 
@@ -812,13 +656,9 @@ def main():
     print(text)
 
     print("")
-    print(
-        f"Saved summary: {OUT_FILE}"
-    )
+    print(f"Saved summary: {OUT_FILE}")
 
-    print(
-        f"Saved relay-level data: {RELAY_FILE}"
-    )
+    print(f"Saved relay-level data: {RELAY_FILE}")
 
 
 if __name__ == "__main__":

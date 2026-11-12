@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 DB_PATH = Path("../tor_2018_2026_full.sqlite")
 CONTROL_GROUPS_PATH = Path("../control_groups_2018-2026_min5.csv")
 
@@ -11,17 +10,11 @@ CONTROL_GROUPS_PATH = Path("../control_groups_2018-2026_min5.csv")
 OUT_DIR = Path(".")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-TOP_VALUES_FILE = (
-    OUT_DIR / "rejected_specific_bandwidth_values.csv"
-)
+TOP_VALUES_FILE = OUT_DIR / "rejected_specific_bandwidth_values.csv"
 
-CANDIDATES_FILE = (
-    OUT_DIR / "never_rejected_bandwidth_candidates.csv"
-)
+CANDIDATES_FILE = OUT_DIR / "never_rejected_bandwidth_candidates.csv"
 
-SUMMARY_FILE = (
-    OUT_DIR / "bandwidth_value_case_study.txt"
-)
+SUMMARY_FILE = OUT_DIR / "bandwidth_value_case_study.txt"
 
 TOP_N = 10
 MIN_REJECTED_RELAYS = 5
@@ -32,17 +25,11 @@ WEEK_SECONDS = 604800
 
 
 def week_id_sql(column):
-    return (
-        f"CAST(({column} - {WEEK_OFFSET}) "
-        f"/ {WEEK_SECONDS} AS INTEGER)"
-    )
+    return f"CAST(({column} - {WEEK_OFFSET}) " f"/ {WEEK_SECONDS} AS INTEGER)"
 
 
 def week_start_utc(week_id):
-    ts = (
-        WEEK_OFFSET
-        + int(week_id) * WEEK_SECONDS
-    )
+    ts = WEEK_OFFSET + int(week_id) * WEEK_SECONDS
 
     return pd.to_datetime(
         ts,
@@ -56,9 +43,7 @@ def create_population_tables(
     rejected,
     controls,
 ):
-    conn.execute(
-        "DROP TABLE IF EXISTS temp_rejected"
-    )
+    conn.execute("DROP TABLE IF EXISTS temp_rejected")
 
     conn.execute("""
         CREATE TEMP TABLE temp_rejected (
@@ -71,9 +56,7 @@ def create_population_tables(
         [(fp,) for fp in rejected],
     )
 
-    conn.execute(
-        "DROP TABLE IF EXISTS temp_controls"
-    )
+    conn.execute("DROP TABLE IF EXISTS temp_controls")
 
     conn.execute("""
         CREATE TEMP TABLE temp_controls (
@@ -92,7 +75,8 @@ def value_counts(
     table,
     column,
 ):
-    return pd.read_sql_query(f"""
+    return pd.read_sql_query(
+        f"""
         SELECT
             sd.{column} AS value,
             COUNT(
@@ -107,7 +91,9 @@ def value_counts(
         WHERE sd.{column} IS NOT NULL
 
         GROUP BY sd.{column}
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def select_specific_values(
@@ -125,23 +111,13 @@ def select_specific_values(
             conn,
             "temp_rejected",
             column,
-        ).rename(
-            columns={
-                "relays":
-                    "rejected_relays"
-            }
-        )
+        ).rename(columns={"relays": "rejected_relays"})
 
         controls = value_counts(
             conn,
             "temp_controls",
             column,
-        ).rename(
-            columns={
-                "relays":
-                    "control_relays"
-            }
-        )
+        ).rename(columns={"relays": "control_relays"})
 
         values = rejected.merge(
             controls,
@@ -149,71 +125,31 @@ def select_specific_values(
             how="outer",
         ).fillna(0)
 
-        values[
-            "rejected_relays"
-        ] = values[
-            "rejected_relays"
-        ].astype(int)
+        values["rejected_relays"] = values["rejected_relays"].astype(int)
 
-        values[
-            "control_relays"
-        ] = values[
-            "control_relays"
-        ].astype(int)
+        values["control_relays"] = values["control_relays"].astype(int)
 
-        values[
-            "rejected_percentage"
-        ] = (
-            values["rejected_relays"]
-            / rejected_count
-            * 100
+        values["rejected_percentage"] = values["rejected_relays"] / rejected_count * 100
+
+        values["control_percentage"] = values["control_relays"] / control_count * 100
+
+        values["prevalence_gap_percentage_points"] = (
+            values["rejected_percentage"] - values["control_percentage"]
         )
 
-        values[
+        values["prevalence_ratio"] = values["rejected_percentage"] / values[
             "control_percentage"
-        ] = (
-            values["control_relays"]
-            / control_count
-            * 100
-        )
-
-        values[
-            "prevalence_gap_percentage_points"
-        ] = (
-            values["rejected_percentage"]
-            - values["control_percentage"]
-        )
-
-        values[
-            "prevalence_ratio"
-        ] = (
-            values["rejected_percentage"]
-            / values[
-                "control_percentage"
-            ].replace(0, 1e-9)
-        )
+        ].replace(0, 1e-9)
 
         # Values must actually be more common
         # among rejected relays.
         values = values[
-            (
-                values["rejected_relays"]
-                >= MIN_REJECTED_RELAYS
-            )
-            & (
-                values[
-                    "rejected_percentage"
-                ]
-                >
-                values[
-                    "control_percentage"
-                ]
-            )
+            (values["rejected_relays"] >= MIN_REJECTED_RELAYS)
+            & (values["rejected_percentage"] > values["control_percentage"])
         ]
 
         values = (
-            values
-            .sort_values(
+            values.sort_values(
                 [
                     "prevalence_gap_percentage_points",
                     "rejected_relays",
@@ -242,9 +178,7 @@ def create_selected_values_table(
     conn,
     selected,
 ):
-    conn.execute(
-        "DROP TABLE IF EXISTS temp_selected_values"
-    )
+    conn.execute("DROP TABLE IF EXISTS temp_selected_values")
 
     conn.execute("""
         CREATE TEMP TABLE temp_selected_values (
@@ -267,8 +201,7 @@ def create_selected_values_table(
                 row.metric,
                 int(row.value),
             )
-            for row
-            in selected.itertuples()
+            for row in selected.itertuples()
         ],
     )
 
@@ -280,9 +213,7 @@ def create_rejected_week_values(conn):
     advertised that value.
     """
 
-    conn.execute(
-        "DROP TABLE IF EXISTS temp_rejected_week_values"
-    )
+    conn.execute("DROP TABLE IF EXISTS temp_rejected_week_values")
 
     week = week_id_sql("sd.published")
 
@@ -356,7 +287,8 @@ def load_never_rejected_candidates(
 
     week = week_id_sql("sd.published")
 
-    average = pd.read_sql_query(f"""
+    average = pd.read_sql_query(
+        f"""
         SELECT
             sd.fingerprint,
             'average' AS metric,
@@ -390,9 +322,12 @@ def load_never_rejected_candidates(
             sd.bandwidth_avg,
             week_id,
             rw.rejected_relays_in_week
-    """, conn)
+    """,
+        conn,
+    )
 
-    burst = pd.read_sql_query(f"""
+    burst = pd.read_sql_query(
+        f"""
         SELECT
             sd.fingerprint,
             'burst' AS metric,
@@ -426,7 +361,9 @@ def load_never_rejected_candidates(
             sd.bandwidth_burst,
             week_id,
             rw.rejected_relays_in_week
-    """, conn)
+    """,
+        conn,
+    )
 
     return pd.concat(
         [average, burst],
@@ -438,11 +375,7 @@ def add_control_status(
     candidates,
     controls,
 ):
-    candidates[
-        "is_matched_control"
-    ] = candidates[
-        "fingerprint"
-    ].isin(controls)
+    candidates["is_matched_control"] = candidates["fingerprint"].isin(controls)
 
     return candidates
 
@@ -451,9 +384,7 @@ def create_candidate_keys(
     conn,
     candidates,
 ):
-    conn.execute(
-        "DROP TABLE IF EXISTS temp_candidate_values"
-    )
+    conn.execute("DROP TABLE IF EXISTS temp_candidate_values")
 
     conn.execute("""
         CREATE TEMP TABLE temp_candidate_values (
@@ -468,16 +399,13 @@ def create_candidate_keys(
         )
     """)
 
-    keys = (
-        candidates[
-            [
-                "fingerprint",
-                "metric",
-                "value",
-            ]
+    keys = candidates[
+        [
+            "fingerprint",
+            "metric",
+            "value",
         ]
-        .drop_duplicates()
-    )
+    ].drop_duplicates()
 
     conn.executemany(
         """
@@ -490,8 +418,7 @@ def create_candidate_keys(
                 row.metric,
                 int(row.value),
             )
-            for row
-            in keys.itertuples()
+            for row in keys.itertuples()
         ],
     )
 
@@ -502,7 +429,8 @@ def load_all_candidate_months(conn):
     month in which that relay advertised the same value.
     """
 
-    average = pd.read_sql_query("""
+    average = pd.read_sql_query(
+        """
         SELECT
             sd.fingerprint,
             'average' AS metric,
@@ -526,9 +454,12 @@ def load_all_candidate_months(conn):
         GROUP BY
             sd.fingerprint,
             sd.bandwidth_avg
-    """, conn)
+    """,
+        conn,
+    )
 
-    burst = pd.read_sql_query("""
+    burst = pd.read_sql_query(
+        """
         SELECT
             sd.fingerprint,
             'burst' AS metric,
@@ -552,7 +483,9 @@ def load_all_candidate_months(conn):
         GROUP BY
             sd.fingerprint,
             sd.bandwidth_burst
-    """, conn)
+    """,
+        conn,
+    )
 
     return pd.concat(
         [average, burst],
@@ -574,83 +507,41 @@ def enrich_month_information(
         how="left",
     )
 
-    candidates[
-        "week_start_utc"
-    ] = candidates[
-        "week_id"
-    ].apply(week_start_utc)
+    candidates["week_start_utc"] = candidates["week_id"].apply(week_start_utc)
 
-    candidates[
-        "week_end_utc"
-    ] = (
-        candidates[
-            "week_start_utc"
-        ]
-        + pd.Timedelta(days=7)
-        - pd.Timedelta(seconds=1)
+    candidates["week_end_utc"] = (
+        candidates["week_start_utc"] + pd.Timedelta(days=7) - pd.Timedelta(seconds=1)
     )
 
-    candidates[
-        "matching_month"
-    ] = candidates[
-        "week_start_utc"
-    ].dt.strftime("%Y-%m")
+    candidates["matching_month"] = candidates["week_start_utc"].dt.strftime("%Y-%m")
 
     def other_months(row):
-        if pd.isna(
-            row["all_months_same_value"]
-        ):
+        if pd.isna(row["all_months_same_value"]):
             return ""
 
-        months = set(
-            str(
-                row[
-                    "all_months_same_value"
-                ]
-            ).split(",")
-        )
+        months = set(str(row["all_months_same_value"]).split(","))
 
-        months.discard(
-            row["matching_month"]
-        )
+        months.discard(row["matching_month"])
 
-        return ";".join(
-            sorted(months)
-        )
+        return ";".join(sorted(months))
 
-    candidates[
-        "other_months_same_value"
-    ] = candidates.apply(
+    candidates["other_months_same_value"] = candidates.apply(
         other_months,
         axis=1,
     )
 
-    candidates[
-        "seen_same_value_other_months"
-    ] = (
-        candidates[
-            "other_months_same_value"
-        ]
-        .str.len()
-        > 0
+    candidates["seen_same_value_other_months"] = (
+        candidates["other_months_same_value"].str.len() > 0
     )
 
-    candidates[
-        "first_published_in_week_utc"
-    ] = pd.to_datetime(
-        candidates[
-            "first_published_in_week"
-        ],
+    candidates["first_published_in_week_utc"] = pd.to_datetime(
+        candidates["first_published_in_week"],
         unit="s",
         utc=True,
     )
 
-    candidates[
-        "last_published_in_week_utc"
-    ] = pd.to_datetime(
-        candidates[
-            "last_published_in_week"
-        ],
+    candidates["last_published_in_week_utc"] = pd.to_datetime(
+        candidates["last_published_in_week"],
         unit="s",
         utc=True,
     )
@@ -659,47 +550,21 @@ def enrich_month_information(
 
 
 def main():
-    matching = pd.read_csv(
-        CONTROL_GROUPS_PATH
-    )
+    matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
-    rejected = set(
-        matching[
-            "case_fingerprint"
-        ]
-        .dropna()
-        .unique()
-    )
+    rejected = set(matching["case_fingerprint"].dropna().unique())
 
-    controls = set(
-        matching[
-            "control_fingerprint"
-        ]
-        .dropna()
-        .unique()
-    )
+    controls = set(matching["control_fingerprint"].dropna().unique())
 
-    print(
-        f"Matched rejected relays: "
-        f"{len(rejected):,}"
-    )
+    print(f"Matched rejected relays: " f"{len(rejected):,}")
 
-    print(
-        f"Matched control relays: "
-        f"{len(controls):,}"
-    )
+    print(f"Matched control relays: " f"{len(controls):,}")
 
-    conn = sqlite3.connect(
-        DB_PATH
-    )
+    conn = sqlite3.connect(DB_PATH)
 
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
+    conn.execute("PRAGMA temp_store = MEMORY")
 
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    conn.execute("PRAGMA cache_size = -1000000")
 
     create_population_tables(
         conn,
@@ -711,17 +576,12 @@ def main():
     # 1. Find top rejected-specific bandwidth values
     # ==================================================
 
-    print(
-        "Calculating relay counts "
-        "for bandwidth values..."
-    )
+    print("Calculating relay counts " "for bandwidth values...")
 
-    selected = (
-        select_specific_values(
-            conn,
-            len(rejected),
-            len(controls),
-        )
+    selected = select_specific_values(
+        conn,
+        len(rejected),
+        len(controls),
     )
 
     selected.to_csv(
@@ -730,9 +590,7 @@ def main():
     )
 
     print("")
-    print(
-        "Selected rejected-specific values:"
-    )
+    print("Selected rejected-specific values:")
 
     print(
         selected[
@@ -760,29 +618,19 @@ def main():
     )
 
     print("")
-    print(
-        "Finding rejected weeks "
-        "for selected values..."
-    )
+    print("Finding rejected weeks " "for selected values...")
 
-    create_rejected_week_values(
-        conn
-    )
+    create_rejected_week_values(conn)
 
     # ==================================================
     # 3. Search all never-rejected relays
     # ==================================================
 
     print(
-        "Searching never-rejected relays "
-        "using the same values in the same weeks..."
+        "Searching never-rejected relays " "using the same values in the same weeks..."
     )
 
-    candidates = (
-        load_never_rejected_candidates(
-            conn
-        )
-    )
+    candidates = load_never_rejected_candidates(conn)
 
     candidates = add_control_status(
         candidates,
@@ -793,21 +641,14 @@ def main():
     # 4. Check other months
     # ==================================================
 
-    print(
-        "Checking whether candidates "
-        "use the same values in other months..."
-    )
+    print("Checking whether candidates " "use the same values in other months...")
 
     create_candidate_keys(
         conn,
         candidates,
     )
 
-    all_months = (
-        load_all_candidate_months(
-            conn
-        )
-    )
+    all_months = load_all_candidate_months(conn)
 
     conn.close()
 
@@ -839,34 +680,26 @@ def main():
     columns = [
         "metric",
         "value",
-
         "rejected_relays",
         "control_relays",
         "rejected_percentage",
         "control_percentage",
         "prevalence_gap_percentage_points",
-
         "fingerprint",
         "is_matched_control",
-
         "week_start_utc",
         "week_end_utc",
         "rejected_relays_in_week",
-
         "descriptors_in_week",
         "first_published_in_week_utc",
         "last_published_in_week_utc",
-
         "matching_month",
-
         "seen_same_value_other_months",
         "other_months_same_value",
         "all_months_same_value",
     ]
 
-    candidates = candidates[
-        columns
-    ]
+    candidates = candidates[columns]
 
     candidates = candidates.sort_values(
         [
@@ -886,38 +719,21 @@ def main():
     # Summary
     # ==================================================
 
-    unique_candidates = (
-        candidates[
-            "fingerprint"
-        ].nunique()
-    )
+    unique_candidates = candidates["fingerprint"].nunique()
 
-    matched_controls = (
-        candidates.loc[
-            candidates[
-                "is_matched_control"
-            ],
-            "fingerprint",
-        ]
-        .nunique()
-    )
+    matched_controls = candidates.loc[
+        candidates["is_matched_control"],
+        "fingerprint",
+    ].nunique()
 
-    repeat_other_months = (
-        candidates.loc[
-            candidates[
-                "seen_same_value_other_months"
-            ],
-            "fingerprint",
-        ]
-        .nunique()
-    )
+    repeat_other_months = candidates.loc[
+        candidates["seen_same_value_other_months"],
+        "fingerprint",
+    ].nunique()
 
     lines = []
 
-    lines.append(
-        "CASE STUDY: REJECTED-SPECIFIC "
-        "BANDWIDTH VALUES"
-    )
+    lines.append("CASE STUDY: REJECTED-SPECIFIC " "BANDWIDTH VALUES")
 
     lines.append("=" * 70)
 
@@ -935,20 +751,11 @@ def main():
 
     lines.append("")
 
-    lines.append(
-        f"Selected values: "
-        f"{len(selected):,}"
-    )
+    lines.append(f"Selected values: " f"{len(selected):,}")
 
-    lines.append(
-        f"Unique never-rejected candidates: "
-        f"{unique_candidates:,}"
-    )
+    lines.append(f"Unique never-rejected candidates: " f"{unique_candidates:,}")
 
-    lines.append(
-        f"Candidates that are matched controls: "
-        f"{matched_controls:,}"
-    )
+    lines.append(f"Candidates that are matched controls: " f"{matched_controls:,}")
 
     lines.append(
         "Candidates using the same value "
@@ -963,32 +770,19 @@ def main():
             f"{repeat_other_months / unique_candidates * 100:.2f}%"
         )
 
-    text = "\n".join(
-        lines
-    )
+    text = "\n".join(lines)
 
-    SUMMARY_FILE.write_text(
-        text
-    )
+    SUMMARY_FILE.write_text(text)
 
     print("")
     print(text)
 
     print("")
-    print(
-        f"Saved selected values: "
-        f"{TOP_VALUES_FILE}"
-    )
+    print(f"Saved selected values: " f"{TOP_VALUES_FILE}")
 
-    print(
-        f"Saved candidates: "
-        f"{CANDIDATES_FILE}"
-    )
+    print(f"Saved candidates: " f"{CANDIDATES_FILE}")
 
-    print(
-        f"Saved summary: "
-        f"{SUMMARY_FILE}"
-    )
+    print(f"Saved summary: " f"{SUMMARY_FILE}")
 
 
 if __name__ == "__main__":

@@ -4,25 +4,17 @@ from pathlib import Path
 
 import pandas as pd
 
-
 DB_PATH = "../tor_2018_2026_full.sqlite"
 
 
-GROUPS_FILE = Path(
-    "../restart-analysis/all_restart_groups_5min.csv"
-)
+GROUPS_FILE = Path("../restart-analysis/all_restart_groups_1min.csv")
 
-MISSED_FILE = Path(
-    "potentially_missed_restart_relays_5min.csv"
-)
+MISSED_FILE = Path("potentially_missed_restart_relays_1min.csv")
 
 OUT_DIR = Path(".")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-OUT_FILE = (
-    OUT_DIR
-    / "potentially_missed_restart_relays_ip_crosscheck.csv"
-)
+OUT_FILE = OUT_DIR / "potentially_missed_restart_relays_ip_crosscheck_1min.csv"
 
 MIN_GROUP_SIZE = 10
 
@@ -32,9 +24,7 @@ def to_prefix24(ip):
         return None
 
     try:
-        addr = ipaddress.ip_address(
-            str(ip)
-        )
+        addr = ipaddress.ip_address(str(ip))
 
         if addr.version != 4:
             return None
@@ -51,45 +41,25 @@ def to_prefix24(ip):
 
 
 def utc_to_epoch(value):
-    return int(
-        pd.Timestamp(value).timestamp()
-    )
+    return int(pd.Timestamp(value).timestamp())
 
 
 def load_original_groups():
-    df = pd.read_csv(
-        GROUPS_FILE
-    )
+    df = pd.read_csv(GROUPS_FILE)
 
     df = df[
-        (df["population"] == "rejected")
-        & (
-            df["group_fingerprints"]
-            > MIN_GROUP_SIZE
-        )
+        (df["population"] == "rejected") & (df["group_fingerprints"] > MIN_GROUP_SIZE)
     ].copy()
 
-    df["descriptor_published"] = (
-        df[
-            "descriptor_published_utc"
-        ]
-        .apply(utc_to_epoch)
-    )
+    df["descriptor_published"] = df["descriptor_published_utc"].apply(utc_to_epoch)
 
     return df
 
 
 def load_missed():
-    df = pd.read_csv(
-        MISSED_FILE
-    )
+    df = pd.read_csv(MISSED_FILE)
 
-    df["descriptor_published"] = (
-        df[
-            "descriptor_published_utc"
-        ]
-        .apply(utc_to_epoch)
-    )
+    df["descriptor_published"] = df["descriptor_published_utc"].apply(utc_to_epoch)
 
     return df
 
@@ -103,9 +73,7 @@ def load_ips(
     involved in the relevant restart observation.
     """
 
-    conn.execute(
-        "DROP TABLE IF EXISTS temp_observations"
-    )
+    conn.execute("DROP TABLE IF EXISTS temp_observations")
 
     conn.execute("""
         CREATE TEMP TABLE temp_observations (
@@ -128,12 +96,16 @@ def load_ips(
         )
     )
 
-    conn.executemany("""
+    conn.executemany(
+        """
         INSERT INTO temp_observations
         VALUES (?, ?)
-    """, rows)
+    """,
+        rows,
+    )
 
-    return pd.read_sql_query("""
+    return pd.read_sql_query(
+        """
         SELECT
             o.fingerprint,
             o.published,
@@ -148,7 +120,9 @@ def load_ips(
         GROUP BY
             o.fingerprint,
             o.published
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def add_ips(
@@ -157,26 +131,18 @@ def add_ips(
 ):
     result = df.merge(
         ip_data,
-
         left_on=[
             "fingerprint",
             "descriptor_published",
         ],
-
         right_on=[
             "fingerprint",
             "published",
         ],
-
         how="left",
     )
 
-    result["ipv4_prefix_24"] = (
-        result[
-            "ipv4_address"
-        ]
-        .apply(to_prefix24)
-    )
+    result["ipv4_prefix_24"] = result["ipv4_address"].apply(to_prefix24)
 
     return result
 
@@ -185,40 +151,23 @@ def main():
     groups = load_original_groups()
     missed = load_missed()
 
-    print(
-        "Rejected groups analysed: "
-        f"{groups['group'].nunique():,}"
-    )
+    print("Rejected groups analysed: " f"{groups['group'].nunique():,}")
 
-    print(
-        "Original group fingerprints: "
-        f"{groups['fingerprint'].nunique():,}"
-    )
+    print("Original group fingerprints: " f"{groups['fingerprint'].nunique():,}")
 
-    print(
-        "Potentially missed fingerprints: "
-        f"{missed['fingerprint'].nunique():,}"
-    )
+    print("Potentially missed fingerprints: " f"{missed['fingerprint'].nunique():,}")
 
-    conn = sqlite3.connect(
-        DB_PATH
-    )
+    conn = sqlite3.connect(DB_PATH)
 
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
+    conn.execute("PRAGMA temp_store = MEMORY")
 
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    conn.execute("PRAGMA cache_size = -1000000")
 
     # --------------------------------------------------
     # Original rejected-group IPs
     # --------------------------------------------------
 
-    print(
-        "Loading original group IP addresses..."
-    )
+    print("Loading original group IP addresses...")
 
     group_ips = load_ips(
         conn,
@@ -234,9 +183,7 @@ def main():
     # Potentially missed relay IPs
     # --------------------------------------------------
 
-    print(
-        "Loading candidate IP addresses..."
-    )
+    print("Loading candidate IP addresses...")
 
     missed_ips = load_ips(
         conn,
@@ -255,48 +202,27 @@ def main():
     # --------------------------------------------------
 
     group_prefixes = (
-        groups
-        .dropna(
-            subset=["ipv4_prefix_24"]
-        )
-        .groupby("group")[
-            "ipv4_prefix_24"
-        ]
-        .agg(
-            lambda x:
-            sorted(set(x))
-        )
+        groups.dropna(subset=["ipv4_prefix_24"])
+        .groupby("group")["ipv4_prefix_24"]
+        .agg(lambda x: sorted(set(x)))
         .to_dict()
     )
 
     prefix_members = (
-        groups
-        .dropna(
-            subset=["ipv4_prefix_24"]
-        )
+        groups.dropna(subset=["ipv4_prefix_24"])
         .groupby(
             [
                 "group",
                 "ipv4_prefix_24",
             ]
         )["fingerprint"]
-        .agg(
-            lambda x:
-            sorted(set(x))
-        )
+        .agg(lambda x: sorted(set(x)))
         .to_dict()
     )
 
     # Optional:
     # group -> number of original fingerprints
-    group_sizes = (
-        groups
-        .groupby("group")[
-            "fingerprint"
-        ]
-        .nunique()
-        .to_dict()
-    )
+    group_sizes = groups.groupby("group")["fingerprint"].nunique().to_dict()
 
     # --------------------------------------------------
     # Cross-check candidates against group prefixes
@@ -306,103 +232,55 @@ def main():
 
     for row in missed.itertuples():
 
-        candidate_prefix = (
-            row.ipv4_prefix_24
+        candidate_prefix = row.ipv4_prefix_24
+
+        prefixes = group_prefixes.get(
+            row.group,
+            [],
         )
 
-        prefixes = (
-            group_prefixes.get(
-                row.group,
-                [],
-            )
-        )
-
-        prefix_match = (
-            candidate_prefix is not None
-            and candidate_prefix in prefixes
-        )
+        prefix_match = candidate_prefix is not None and candidate_prefix in prefixes
 
         matching_fps = []
 
         if prefix_match:
-            matching_fps = (
-                prefix_members.get(
-                    (
-                        row.group,
-                        candidate_prefix,
-                    ),
-                    [],
-                )
+            matching_fps = prefix_members.get(
+                (
+                    row.group,
+                    candidate_prefix,
+                ),
+                [],
             )
 
-        output.append({
-            "group":
-                row.group,
-
-            "original_group_fingerprints":
-                group_sizes.get(
+        output.append(
+            {
+                "group": row.group,
+                "original_group_fingerprints": group_sizes.get(
                     row.group,
                     row.original_group_fingerprints,
                 ),
+                "group_prefix_count": len(prefixes),
+                "group_prefixes_24": ";".join(prefixes),
+                "candidate_fingerprint": row.fingerprint,
+                "candidate_restart_time_utc": row.candidate_restart_time_utc,
+                "candidate_ipv4": row.ipv4_address,
+                "candidate_prefix_24": candidate_prefix,
+                "candidate_prefix_in_group": prefix_match,
+                "matching_group_fingerprint_count": len(matching_fps),
+                "matching_group_fingerprints": ";".join(matching_fps),
+                "group_window_start_utc": row.group_window_start_utc,
+                "group_window_end_utc": row.group_window_end_utc,
+                "descriptor_published_utc": row.descriptor_published_utc,
+                "descriptor_uptime_seconds": row.descriptor_uptime_seconds,
+                "lifetime_before_restart_hours": row.lifetime_before_restart_hours,
+                "is_control": row.is_control,
+                "is_rejected": row.is_rejected,
+                "matched_control_for_count": row.matched_control_for_count,
+                "matched_control_for_cases": row.matched_control_for_cases,
+            }
+        )
 
-            "group_prefix_count":
-                len(prefixes),
-
-            "group_prefixes_24":
-                ";".join(prefixes),
-
-            "candidate_fingerprint":
-                row.fingerprint,
-
-            "candidate_restart_time_utc":
-                row.candidate_restart_time_utc,
-
-            "candidate_ipv4":
-                row.ipv4_address,
-
-            "candidate_prefix_24":
-                candidate_prefix,
-
-            "candidate_prefix_in_group":
-                prefix_match,
-
-            "matching_group_fingerprint_count":
-                len(matching_fps),
-
-            "matching_group_fingerprints":
-                ";".join(matching_fps),
-
-            "group_window_start_utc":
-                row.group_window_start_utc,
-
-            "group_window_end_utc":
-                row.group_window_end_utc,
-
-            "descriptor_published_utc":
-                row.descriptor_published_utc,
-
-            "descriptor_uptime_seconds":
-                row.descriptor_uptime_seconds,
-
-            "lifetime_before_restart_hours":
-                row.lifetime_before_restart_hours,
-
-            "is_control":
-                row.is_control,
-
-            "is_rejected":
-                row.is_rejected,
-
-            "matched_control_for_count":
-                row.matched_control_for_count,
-
-            "matched_control_for_cases":
-                row.matched_control_for_cases,
-        })
-
-    result = pd.DataFrame(
-        output
-    )
+    result = pd.DataFrame(output)
 
     # Put strongest network relationships first
     result = result.sort_values(
@@ -412,7 +290,6 @@ def main():
             "group",
             "candidate_restart_time_utc",
         ],
-
         ascending=[
             False,
             False,
@@ -430,33 +307,17 @@ def main():
     # Summary
     # --------------------------------------------------
 
-    total_candidates = (
-        result[
-            "candidate_fingerprint"
-        ].nunique()
-    )
+    total_candidates = result["candidate_fingerprint"].nunique()
 
-    matched_candidates = (
-        result.loc[
-            result[
-                "candidate_prefix_in_group"
-            ],
-            "candidate_fingerprint",
-        ]
-        .nunique()
-    )
+    matched_candidates = result.loc[
+        result["candidate_prefix_in_group"],
+        "candidate_fingerprint",
+    ].nunique()
 
-    matched_rows = (
-        result[
-            "candidate_prefix_in_group"
-        ].sum()
-    )
+    matched_rows = result["candidate_prefix_in_group"].sum()
 
     print("")
-    print(
-        "Unique candidate fingerprints: "
-        f"{total_candidates:,}"
-    )
+    print("Unique candidate fingerprints: " f"{total_candidates:,}")
 
     print(
         "Unique candidates sharing a /24 "
@@ -470,15 +331,10 @@ def main():
             f"{matched_candidates / total_candidates * 100:.2f}%"
         )
 
-    print(
-        "Candidate/group matches sharing a /24: "
-        f"{matched_rows:,}"
-    )
+    print("Candidate/group matches sharing a /24: " f"{matched_rows:,}")
 
     print("")
-    print(
-        f"Saved: {OUT_FILE}"
-    )
+    print(f"Saved: {OUT_FILE}")
 
 
 if __name__ == "__main__":

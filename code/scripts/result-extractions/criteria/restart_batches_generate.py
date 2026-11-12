@@ -7,7 +7,6 @@ import pandas as pd
 
 from config import DB_PATH, CONTROL_GROUPS_PATH, RESULTS_DIR
 
-
 THREE_HOUR_DB = RESULTS_DIR / "three_hour_nodes.sqlite"
 
 WINDOW_HOURS = 40
@@ -20,11 +19,14 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def load_three_hour_rejected():
     with sqlite3.connect(THREE_HOUR_DB) as conn:
-        df = pd.read_sql_query("""
+        df = pd.read_sql_query(
+            """
             SELECT fingerprint
             FROM three_hour_nodes
             WHERE status = 'rejected'
-        """, conn)
+        """,
+            conn,
+        )
 
     return set(df["fingerprint"])
 
@@ -42,7 +44,8 @@ def load_first40h(conn, fps):
         [(fp,) for fp in fps],
     )
 
-    return pd.read_sql_query(f"""
+    return pd.read_sql_query(
+        f"""
         WITH ranked AS (
             SELECT
                 sd.fingerprint,
@@ -87,7 +90,9 @@ def load_first40h(conn, fps):
         ORDER BY
             sd.fingerprint,
             sd.published
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def extract_restart_events(df, population):
@@ -95,17 +100,14 @@ def extract_restart_events(df, population):
 
     for fp, group in df.groupby("fingerprint", sort=False):
         group = (
-            group
-            .sort_values("published")
+            group.sort_values("published")
             .drop_duplicates(["published"], keep="last")
             .copy()
         )
 
         group["previous_uptime"] = group["uptime"].shift()
 
-        restarts = group[
-            group["uptime"] < group["previous_uptime"]
-        ]
+        restarts = group[group["uptime"] < group["previous_uptime"]]
 
         for row in restarts.itertuples():
             published = int(row.published)
@@ -116,54 +118,34 @@ def extract_restart_events(df, population):
             first_published = int(row.first_published)
             first_uptime = int(row.first_uptime)
 
-            estimated_actual_start = (
-                first_published - first_uptime
-            )
+            estimated_actual_start = first_published - first_uptime
 
-            events.append({
-                "population": population,
-                "fingerprint": fp,
-
-                "published": published,
-                "published_utc": pd.to_datetime(
-                    published,
-                    unit="s",
-                    utc=True,
-                ),
-
-                "uptime": uptime,
-
-                "first_descriptor_time":
-                    first_published,
-
-                "first_descriptor_uptime":
-                    first_uptime,
-
-                "estimated_actual_start":
-                    estimated_actual_start,
-
-                "restart_time":
-                    restart_time,
-
-                "restart_time_utc":
-                    pd.to_datetime(
+            events.append(
+                {
+                    "population": population,
+                    "fingerprint": fp,
+                    "published": published,
+                    "published_utc": pd.to_datetime(
+                        published,
+                        unit="s",
+                        utc=True,
+                    ),
+                    "uptime": uptime,
+                    "first_descriptor_time": first_published,
+                    "first_descriptor_uptime": first_uptime,
+                    "estimated_actual_start": estimated_actual_start,
+                    "restart_time": restart_time,
+                    "restart_time_utc": pd.to_datetime(
                         restart_time,
                         unit="s",
                         utc=True,
                     ),
-
-                "hours_since_first_descriptor":
-                    (
-                        restart_time
-                        - first_published
-                    ) / 3600,
-
-                "hours_since_actual_start":
-                    (
-                        restart_time
-                        - estimated_actual_start
-                    ) / 3600,
-            })
+                    "hours_since_first_descriptor": (restart_time - first_published)
+                    / 3600,
+                    "hours_since_actual_start": (restart_time - estimated_actual_start)
+                    / 3600,
+                }
+            )
 
     return pd.DataFrame(events)
 
@@ -171,17 +153,10 @@ def extract_restart_events(df, population):
 def add_nearest_restart_distance(events):
     if events.empty:
         events = events.copy()
-        events["nearest_other_minutes"] = pd.Series(
-            dtype=float
-        )
+        events["nearest_other_minutes"] = pd.Series(dtype=float)
         return events
 
-    d = (
-        events
-        .sort_values("restart_time")
-        .reset_index(drop=True)
-        .copy()
-    )
+    d = events.sort_values("restart_time").reset_index(drop=True).copy()
 
     times = d["restart_time"].to_numpy()
     fps = d["fingerprint"].to_numpy()
@@ -212,20 +187,12 @@ def add_nearest_restart_distance(events):
                 break
 
             if fps[j] != fps[i]:
-                best = (
-                    distance
-                    if best is None
-                    else min(best, distance)
-                )
+                best = distance if best is None else min(best, distance)
                 break
 
             j += 1
 
-        distances.append(
-            best / 60
-            if best is not None
-            else float("nan")
-        )
+        distances.append(best / 60 if best is not None else float("nan"))
 
     d["nearest_other_minutes"] = distances
     return d
@@ -282,13 +249,7 @@ def create_restart_groups(events, interval_minutes):
 
         group_number += 1
 
-        g = (
-            g.sort_values("restart_time")
-            .drop_duplicates(
-                "fingerprint",
-                keep="first"
-            )
-        )
+        g = g.sort_values("restart_time").drop_duplicates("fingerprint", keep="first")
 
         start = int(g["restart_time"].min())
         end = int(g["restart_time"].max())
@@ -296,65 +257,38 @@ def create_restart_groups(events, interval_minutes):
 
         population = g["population"].iloc[0]
 
-        group_id = (
-            f"{population}_{group_number}"
-        )
+        group_id = f"{population}_{group_number}"
 
         for row in g.itertuples():
-            lifetime = float(
-                row.hours_since_actual_start
-            )
+            lifetime = float(row.hours_since_actual_start)
 
-            output.append({
-                "population":
-                    row.population,
-
-                "group":
-                    group_id,
-
-                "group_fingerprints":
-                    group_size,
-
-                "fingerprint":
-                    row.fingerprint,
-
-                "restart_time_utc":
-                    row.restart_time_utc,
-
-                "group_start_utc":
-                    pd.to_datetime(
+            output.append(
+                {
+                    "population": row.population,
+                    "group": group_id,
+                    "group_fingerprints": group_size,
+                    "fingerprint": row.fingerprint,
+                    "restart_time_utc": row.restart_time_utc,
+                    "group_start_utc": pd.to_datetime(
                         start,
                         unit="s",
                         utc=True,
                     ),
-
-                "group_end_utc":
-                    pd.to_datetime(
+                    "group_end_utc": pd.to_datetime(
                         end,
                         unit="s",
                         utc=True,
                     ),
-
-                "group_span_seconds":
-                    end - start,
-
-                "lifetime_before_restart_hours":
-                    lifetime,
-
-                "hours_after_first_descriptor":
-                    float(
+                    "group_span_seconds": end - start,
+                    "lifetime_before_restart_hours": lifetime,
+                    "hours_after_first_descriptor": float(
                         row.hours_since_first_descriptor
                     ),
-
-                "lifetime_hour":
-                    int(lifetime),
-
-                "descriptor_published_utc":
-                    row.published_utc,
-
-                "descriptor_uptime_seconds":
-                    int(row.uptime),
-            })
+                    "lifetime_hour": int(lifetime),
+                    "descriptor_published_utc": row.published_utc,
+                    "descriptor_uptime_seconds": int(row.uptime),
+                }
+            )
 
     if not output:
         return pd.DataFrame()
@@ -387,39 +321,21 @@ def export_restart_groups(
             ignore_index=True,
         )
 
-        output_file = (
-            OUT_DIR
-            / f"{output_prefix}_restart_groups_"
-              f"{minutes}min.csv"
-        )
+        output_file = OUT_DIR / f"{output_prefix}_restart_groups_" f"{minutes}min.csv"
 
         groups.to_csv(
             output_file,
             index=False,
         )
 
-        print(
-            f"Saved restart groups: {output_file}"
-        )
+        print(f"Saved restart groups: {output_file}")
 
 
 def append_time_summary(lines, values, indent="  "):
-    lines.append(
-        f"{indent}median: "
-        f"{values.median():.2f} h"
-    )
-    lines.append(
-        f"{indent}mean: "
-        f"{values.mean():.2f} h"
-    )
-    lines.append(
-        f"{indent}Q25: "
-        f"{values.quantile(0.25):.2f} h"
-    )
-    lines.append(
-        f"{indent}Q75: "
-        f"{values.quantile(0.75):.2f} h"
-    )
+    lines.append(f"{indent}median: " f"{values.median():.2f} h")
+    lines.append(f"{indent}mean: " f"{values.mean():.2f} h")
+    lines.append(f"{indent}Q25: " f"{values.quantile(0.25):.2f} h")
+    lines.append(f"{indent}Q75: " f"{values.quantile(0.75):.2f} h")
 
 
 def analyse_bulk_restart_lifetime(events):
@@ -429,37 +345,20 @@ def analyse_bulk_restart_lifetime(events):
     total_fps = events["fingerprint"].nunique()
 
     lines.append("")
-    lines.append(
-        "Synchronised restart participation "
-        "and lifetime position:"
-    )
+    lines.append("Synchronised restart participation " "and lifetime position:")
 
     for threshold in SYNC_THRESHOLDS:
-        synced = events[
-            events["nearest_other_minutes"]
-            <= threshold
-        ]
+        synced = events[events["nearest_other_minutes"] <= threshold]
 
         event_count = len(synced)
-        unique_fps = (
-            synced["fingerprint"].nunique()
-        )
+        unique_fps = synced["fingerprint"].nunique()
 
-        event_pct = (
-            event_count / total_events * 100
-            if total_events else 0
-        )
+        event_pct = event_count / total_events * 100 if total_events else 0
 
-        fp_pct = (
-            unique_fps / total_fps * 100
-            if total_fps else 0
-        )
+        fp_pct = unique_fps / total_fps * 100 if total_fps else 0
 
         lines.append("")
-        lines.append(
-            f"Within {threshold} min "
-            f"of another fingerprint:"
-        )
+        lines.append(f"Within {threshold} min " f"of another fingerprint:")
 
         lines.append(
             f"  restart events: "
@@ -478,32 +377,21 @@ def analyse_bulk_restart_lifetime(events):
         if synced.empty:
             continue
 
-        lines.append(
-            "  Lifetime position:"
-        )
+        lines.append("  Lifetime position:")
 
-        lines.append(
-            "    After first observed "
-            "descriptor publication:"
-        )
+        lines.append("    After first observed " "descriptor publication:")
 
         append_time_summary(
             lines,
-            synced[
-                "hours_since_first_descriptor"
-            ],
+            synced["hours_since_first_descriptor"],
             indent="      ",
         )
 
-        lines.append(
-            "    After estimated actual relay start:"
-        )
+        lines.append("    After estimated actual relay start:")
 
         append_time_summary(
             lines,
-            synced[
-                "hours_since_actual_start"
-            ],
+            synced["hours_since_actual_start"],
             indent="      ",
         )
 
@@ -523,35 +411,18 @@ def analyse_restart_groups(events):
         )
 
         if groups.empty:
-            lines.append(
-                f"  {minutes} min: no multi-node groups"
-            )
+            lines.append(f"  {minutes} min: no multi-node groups")
             continue
 
         group_count = groups["group"].nunique()
-        fingerprints = (
-            groups["fingerprint"].nunique()
-        )
-        total_fps = (
-            events["fingerprint"].nunique()
-        )
+        fingerprints = groups["fingerprint"].nunique()
+        total_fps = events["fingerprint"].nunique()
 
-        largest = (
-            groups.groupby("group")[
-                "fingerprint"
-            ]
-            .nunique()
-            .max()
-        )
+        largest = groups.groupby("group")["fingerprint"].nunique().max()
 
-        lines.append(
-            f"  {minutes} min:"
-        )
+        lines.append(f"  {minutes} min:")
 
-        lines.append(
-            f"    groups: "
-            f"{group_count:,}"
-        )
+        lines.append(f"    groups: " f"{group_count:,}")
 
         lines.append(
             f"    participating fingerprints: "
@@ -560,10 +431,7 @@ def analyse_restart_groups(events):
             f"({fingerprints / total_fps * 100:.2f}%)"
         )
 
-        lines.append(
-            f"    largest group: "
-            f"{largest:,} fingerprints"
-        )
+        lines.append(f"    largest group: " f"{largest:,} fingerprints")
 
     return lines
 
@@ -578,27 +446,17 @@ def analyse(events, name):
         lines.append("No restart events.")
         return lines
 
-    events = add_nearest_restart_distance(
-        events
-    )
+    events = add_nearest_restart_distance(events)
 
     total_events = len(events)
-    total_fps = (
-        events["fingerprint"].nunique()
-    )
+    total_fps = events["fingerprint"].nunique()
 
-    lines.append(
-        f"Restart events: {total_events:,}"
-    )
+    lines.append(f"Restart events: {total_events:,}")
 
-    lines.append(
-        f"Fingerprints with at least one restart: "
-        f"{total_fps:,}"
-    )
+    lines.append(f"Fingerprints with at least one restart: " f"{total_fps:,}")
 
     first_restarts = (
-        events
-        .sort_values("restart_time")
+        events.sort_values("restart_time")
         .groupby(
             "fingerprint",
             as_index=False,
@@ -607,65 +465,37 @@ def analyse(events, name):
     )
 
     lines.append("")
-    lines.append(
-        "First restart after first observed "
-        "descriptor publication:"
-    )
+    lines.append("First restart after first observed " "descriptor publication:")
 
     append_time_summary(
         lines,
-        first_restarts[
-            "hours_since_first_descriptor"
-        ],
+        first_restarts["hours_since_first_descriptor"],
     )
 
     lines.append("")
-    lines.append(
-        "First restart after estimated "
-        "actual relay start:"
-    )
+    lines.append("First restart after estimated " "actual relay start:")
 
     append_time_summary(
         lines,
-        first_restarts[
-            "hours_since_actual_start"
-        ],
+        first_restarts["hours_since_actual_start"],
     )
 
-    nearest = events[
-        "nearest_other_minutes"
-    ].dropna()
+    nearest = events["nearest_other_minutes"].dropna()
 
     lines.append("")
-    lines.append(
-        "Nearest restart of another fingerprint "
-        "in absolute time:"
-    )
+    lines.append("Nearest restart of another fingerprint " "in absolute time:")
 
-    lines.append(
-        f"  median distance: "
-        f"{nearest.median():.2f} minutes"
-    )
+    lines.append(f"  median distance: " f"{nearest.median():.2f} minutes")
 
-    lines.append(
-        f"  mean distance: "
-        f"{nearest.mean():.2f} minutes"
-    )
+    lines.append(f"  mean distance: " f"{nearest.mean():.2f} minutes")
 
     for threshold in SYNC_THRESHOLDS:
-        synced = events[
-            events["nearest_other_minutes"]
-            <= threshold
-        ]
+        synced = events[events["nearest_other_minutes"] <= threshold]
 
         event_count = len(synced)
-        unique_fps = (
-            synced["fingerprint"].nunique()
-        )
+        unique_fps = synced["fingerprint"].nunique()
 
-        lines.append(
-            f"  within {threshold:2d} min:"
-        )
+        lines.append(f"  within {threshold:2d} min:")
 
         lines.append(
             f"    restart events: "
@@ -680,17 +510,9 @@ def analyse(events, name):
             f"({unique_fps / total_fps * 100:.2f}%)"
         )
 
-    lines.extend(
-        analyse_bulk_restart_lifetime(
-            events
-        )
-    )
+    lines.extend(analyse_bulk_restart_lifetime(events))
 
-    lines.extend(
-        analyse_restart_groups(
-            events
-        )
-    )
+    lines.extend(analyse_restart_groups(events))
 
     return lines
 
@@ -702,47 +524,29 @@ def run_scope(
     scope_name,
     output_prefix,
 ):
-    matching = matching[
-        matching["case_fingerprint"].isin(
-            rejected_fps
-        )
-    ].copy()
+    matching = matching[matching["case_fingerprint"].isin(rejected_fps)].copy()
 
-    rejected_fps = set(
-        matching["case_fingerprint"]
-    )
+    rejected_fps = set(matching["case_fingerprint"])
 
-    control_fps = set(
-        matching["control_fingerprint"]
-    )
+    control_fps = set(matching["control_fingerprint"])
 
     print("")
     print("=" * 70)
     print(scope_name)
     print("=" * 70)
 
-    print(
-        f"Rejected fingerprints: "
-        f"{len(rejected_fps):,}"
-    )
+    print(f"Rejected fingerprints: " f"{len(rejected_fps):,}")
 
-    print(
-        f"Matched control fingerprints: "
-        f"{len(control_fps):,}"
-    )
+    print(f"Matched control fingerprints: " f"{len(control_fps):,}")
 
-    print(
-        "Loading rejected first-40h descriptors..."
-    )
+    print("Loading rejected first-40h descriptors...")
 
     rejected_df = load_first40h(
         conn,
         rejected_fps,
     )
 
-    print(
-        "Loading control first-40h descriptors..."
-    )
+    print("Loading control first-40h descriptors...")
 
     control_df = load_first40h(
         conn,
@@ -761,17 +565,9 @@ def run_scope(
         "control",
     )
 
-    rejected_events = (
-        add_nearest_restart_distance(
-            rejected_events
-        )
-    )
+    rejected_events = add_nearest_restart_distance(rejected_events)
 
-    control_events = (
-        add_nearest_restart_distance(
-            control_events
-        )
-    )
+    control_events = add_nearest_restart_distance(control_events)
 
     events = pd.concat(
         [
@@ -782,8 +578,7 @@ def run_scope(
     )
 
     events.to_csv(
-        OUT_DIR
-        / f"{output_prefix}_restart_events.csv",
+        OUT_DIR / f"{output_prefix}_restart_events.csv",
         index=False,
     )
 
@@ -807,11 +602,13 @@ def run_scope(
         )
     )
 
-    lines.extend([
-        "",
-        "=" * 70,
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "=" * 70,
+            "",
+        ]
+    )
 
     lines.extend(
         analyse(
@@ -822,11 +619,7 @@ def run_scope(
 
     text = "\n".join(lines)
 
-    summary_file = (
-        OUT_DIR
-        / f"{output_prefix}_"
-          f"restart_synchronisation.txt"
-    )
+    summary_file = OUT_DIR / f"{output_prefix}_" f"restart_synchronisation.txt"
 
     summary_file.write_text(text)
 
@@ -835,18 +628,12 @@ def run_scope(
 
 
 def run():
-    matching = pd.read_csv(
-        CONTROL_GROUPS_PATH
-    )
+    matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
     conn = sqlite3.connect(DB_PATH)
 
-    conn.execute(
-        "PRAGMA temp_store = MEMORY"
-    )
-    conn.execute(
-        "PRAGMA cache_size = -1000000"
-    )
+    conn.execute("PRAGMA temp_store = MEMORY")
+    conn.execute("PRAGMA cache_size = -1000000")
 
     conn.execute("""
         CREATE INDEX IF NOT EXISTS
@@ -864,12 +651,7 @@ def run():
         conn,
         matching,
         load_three_hour_rejected(),
-
-        scope_name=(
-            "3H-PUBLISHING REJECTED RELAYS "
-            "VS MATCHED CONTROLS"
-        ),
-
+        scope_name=("3H-PUBLISHING REJECTED RELAYS " "VS MATCHED CONTROLS"),
         output_prefix="3h",
     )
 
@@ -877,12 +659,7 @@ def run():
         conn,
         matching,
         set(matching["case_fingerprint"]),
-
-        scope_name=(
-            "ALL REJECTED RELAYS "
-            "VS MATCHED CONTROLS"
-        ),
-
+        scope_name=("ALL REJECTED RELAYS " "VS MATCHED CONTROLS"),
         output_prefix="all",
     )
 

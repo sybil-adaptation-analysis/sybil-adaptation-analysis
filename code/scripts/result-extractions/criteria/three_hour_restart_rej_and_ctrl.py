@@ -23,15 +23,21 @@ def load_descriptors(conn, fps):
     parts = []
 
     for i in range(0, len(fps), 500):
-        batch = list(fps)[i:i + 500]
+        batch = list(fps)[i : i + 500]
         ph = ",".join("?" * len(batch))
 
-        parts.append(pd.read_sql_query(f"""
+        parts.append(
+            pd.read_sql_query(
+                f"""
             SELECT fingerprint, published, uptime
             FROM server_descriptors
             WHERE fingerprint IN ({ph})
             ORDER BY fingerprint, published
-        """, conn, params=batch))
+        """,
+                conn,
+                params=batch,
+            )
+        )
 
     return pd.concat(parts, ignore_index=True)
 
@@ -46,20 +52,18 @@ def control_stats(conn, fps):
         & (desc["uptime"] < desc["prev_uptime"])
     )
 
-    restarts = (
-        desc.groupby("fingerprint")["restart"]
-        .sum()
-        .rename("restart_count")
-    )
+    restarts = desc.groupby("fingerprint")["restart"].sum().rename("restart_count")
 
     parts = []
     fps = list(fps)
 
     for i in range(0, len(fps), 500):
-        batch = fps[i:i + 500]
+        batch = fps[i : i + 500]
         ph = ",".join("?" * len(batch))
 
-        parts.append(pd.read_sql_query(f"""
+        parts.append(
+            pd.read_sql_query(
+                f"""
             SELECT
                 fingerprint,
                 MIN(consensus_time) AS first_seen,
@@ -67,13 +71,15 @@ def control_stats(conn, fps):
             FROM consensus_states
             WHERE fingerprint IN ({ph})
             GROUP BY fingerprint
-        """, conn, params=batch))
+        """,
+                conn,
+                params=batch,
+            )
+        )
 
     lifetime = pd.concat(parts, ignore_index=True)
 
-    lifetime["lifetime_days"] = (
-        lifetime["last_seen"] - lifetime["first_seen"]
-    ) / 86400
+    lifetime["lifetime_days"] = (lifetime["last_seen"] - lifetime["first_seen"]) / 86400
 
     return lifetime.join(restarts, on="fingerprint")
 
@@ -88,24 +94,19 @@ def run():
     desc = load_descriptors(conn, rejected)
 
     desc["interval"] = (
-        desc["published"]
-        - desc.groupby("fingerprint")["published"].shift()
+        desc["published"] - desc.groupby("fingerprint")["published"].shift()
     ) / 3600
 
     three_hour_fps = set(
         desc.loc[
-            desc["interval"].between(
-                MIN_INTERVAL_HOURS,
-                MAX_INTERVAL_HOURS
-            ),
-            "fingerprint"
+            desc["interval"].between(MIN_INTERVAL_HOURS, MAX_INTERVAL_HOURS),
+            "fingerprint",
         ]
     )
 
     controls = set(
         matching.loc[
-            matching["case_fingerprint"].isin(three_hour_fps),
-            "control_fingerprint"
+            matching["case_fingerprint"].isin(three_hour_fps), "control_fingerprint"
         ]
     )
 
@@ -120,54 +121,50 @@ def run():
         "median_lifetime_days": c["lifetime_days"].median(),
     }
 
-    summary = pd.DataFrame({
-        "Rejected (~3h)": REJECTED,
-        "Matched controls": control,
-    })
-
-    summary.to_csv(
-        RESULTS_DIR / "three_hour_control_comparison.csv"
+    summary = pd.DataFrame(
+        {
+            "Rejected (~3h)": REJECTED,
+            "Matched controls": control,
+        }
     )
+
+    summary.to_csv(RESULTS_DIR / "three_hour_control_comparison.csv")
 
     print(summary.round(2))
 
     # Restart comparison
-    summary.loc[
-        ["restart_percentage", "mean_restarts", "median_restarts"]
-    ].plot(kind="bar", figsize=(8, 5))
+    summary.loc[["restart_percentage", "mean_restarts", "median_restarts"]].plot(
+        kind="bar", figsize=(8, 5)
+    )
 
     plt.ylabel("Value")
     plt.title("Restart Behaviour")
     plt.xticks(
         [0, 1, 2],
         ["Relays with restart (%)", "Mean restarts", "Median restarts"],
-        rotation=0
+        rotation=0,
     )
     plt.tight_layout()
     plt.savefig(
         PLOTS_DIR / "three_hour_restart_comparison.pdf",
         format="pdf",
-        bbox_inches="tight"
+        bbox_inches="tight",
     )
     plt.close()
 
     # Lifetime comparison
-    summary.loc[
-        ["mean_lifetime_days", "median_lifetime_days"]
-    ].plot(kind="bar", figsize=(7, 5))
+    summary.loc[["mean_lifetime_days", "median_lifetime_days"]].plot(
+        kind="bar", figsize=(7, 5)
+    )
 
     plt.ylabel("Days")
     plt.title("Relay Lifetime")
-    plt.xticks(
-        [0, 1],
-        ["Mean lifetime", "Median lifetime"],
-        rotation=0
-    )
+    plt.xticks([0, 1], ["Mean lifetime", "Median lifetime"], rotation=0)
     plt.tight_layout()
     plt.savefig(
         PLOTS_DIR / "three_hour_lifetime_comparison.pdf",
         format="pdf",
-        bbox_inches="tight"
+        bbox_inches="tight",
     )
     plt.close()
 

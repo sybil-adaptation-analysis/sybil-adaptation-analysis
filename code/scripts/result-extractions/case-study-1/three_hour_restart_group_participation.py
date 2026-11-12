@@ -6,68 +6,46 @@ import pandas as pd
 CONTROL_GROUPS_PATH = Path("../control_groups_2018-2026_min5.csv")
 
 
-THREE_HOUR_DB = "../results/three_hour_nodes.sqlite" 
+THREE_HOUR_DB = "../results/three_hour_nodes.sqlite"
 
 RESTART_DIR = Path("../restart-analysis")
 
 GROUP_FILES = {
     1: RESTART_DIR / "all_restart_groups_1min.csv",
-    5: RESTART_DIR / "all_restart_groups_5min.csv",
-    15: RESTART_DIR / "all_restart_groups_15min.csv",
 }
 
-MISSED_FILE = (
-    "potentially_missed_benign_only.csv"
-)
+MISSED_FILE = "potentially_missed_benign_only_1min.csv"
 
 OUT_DIR = Path(".")
 
-OUT_FILE = (
-    OUT_DIR
-    / "three_hour_restart_group_participation.txt"
-)
+OUT_FILE = OUT_DIR / "three_hour_restart_group_participation_1min.txt"
 
-PARTICIPATION_FILE = (
-    OUT_DIR
-    / "three_hour_restart_group_participation.csv"
-)
+PARTICIPATION_FILE = OUT_DIR / "three_hour_restart_group_participation_1min.csv"
 
-MISSED_OUT_FILE = (
-    OUT_DIR
-    / "missed_relays_three_hour_status.csv"
-)
+MISSED_OUT_FILE = OUT_DIR / "missed_relays_three_hour_status_1min.csv"
+
+PREFIX_MATCH_OUT_FILE = OUT_DIR / "prefix_matching_candidates_three_hour_status.csv"
 
 
 def load_three_hour_publishers():
     with sqlite3.connect(THREE_HOUR_DB) as conn:
-        df = pd.read_sql_query("""
+        df = pd.read_sql_query(
+            """
             SELECT DISTINCT fingerprint
             FROM three_hour_nodes
-        """, conn)
+        """,
+            conn,
+        )
 
     return set(df["fingerprint"])
 
 
 def load_populations():
-    matching = pd.read_csv(
-        CONTROL_GROUPS_PATH
-    )
+    matching = pd.read_csv(CONTROL_GROUPS_PATH)
 
-    rejected = set(
-        matching[
-            "case_fingerprint"
-        ]
-        .dropna()
-        .unique()
-    )
+    rejected = set(matching["case_fingerprint"].dropna().unique())
 
-    controls = set(
-        matching[
-            "control_fingerprint"
-        ]
-        .dropna()
-        .unique()
-    )
+    controls = set(matching["control_fingerprint"].dropna().unique())
 
     return rejected, controls
 
@@ -111,98 +89,66 @@ def pct(n, total):
     return n / total * 100
 
 
+def as_bool(series):
+    """
+    Handles CSV boolean columns whether pandas loaded
+    them as bool or strings such as 'True'/'False'.
+    """
+    if series.dtype == bool:
+        return series
+
+    return series.astype(str).str.strip().str.lower().isin(["true", "1", "yes"])
+
+
 def build_participation_table(
     rejected,
     controls,
     three_hour,
     participants,
 ):
-    rejected_3h = (
-        rejected
-        & three_hour
-    )
+    rejected_3h = rejected & three_hour
 
-    rejected_non3h = (
-        rejected
-        - three_hour
-    )
+    rejected_non3h = rejected - three_hour
 
-    control_3h = (
-        controls
-        & three_hour
-    )
+    control_3h = controls & three_hour
 
-    control_non3h = (
-        controls
-        - three_hour
-    )
+    control_non3h = controls - three_hour
 
     rows = []
 
     populations = {
-        "rejected_3h":
-            rejected_3h,
-
-        "rejected_non3h":
-            rejected_non3h,
-
-        "controls_all":
-            controls,
-
-        # Extra splits, useful for interpretation.
-        "controls_3h":
-            control_3h,
-
-        "controls_non3h":
-            control_non3h,
+        "rejected_3h": rejected_3h,
+        "rejected_non3h": rejected_non3h,
+        "controls_all": controls,
+        "controls_3h": control_3h,
+        "controls_non3h": control_non3h,
     }
 
-    for minutes in [1, 5, 15]:
+    for minutes in [1]:
 
-        rejected_group_fps = (
-            participants[
-                minutes
-            ]["rejected"]
-        )
+        rejected_group_fps = participants[minutes]["rejected"]
 
-        control_group_fps = (
-            participants[
-                minutes
-            ]["control"]
-        )
+        control_group_fps = participants[minutes]["control"]
 
         for name, population in populations.items():
 
             if name.startswith("control"):
-                participating = (
-                    population
-                    & control_group_fps
-                )
+                participating = population & control_group_fps
             else:
-                participating = (
-                    population
-                    & rejected_group_fps
-                )
+                participating = population & rejected_group_fps
 
-            rows.append({
-                "window_minutes":
-                    minutes,
-
-                "population":
-                    name,
-
-                "population_fingerprints":
-                    len(population),
-
-                "participating_fingerprints":
-                    len(participating),
-
-                "participation_percentage":
-                    pct(
+            rows.append(
+                {
+                    "window_minutes": minutes,
+                    "population": name,
+                    "population_fingerprints": len(population),
+                    "participating_fingerprints": len(participating),
+                    "participation_percentage": pct(
                         len(participating),
                         len(population),
                     ),
-            })
+                }
+            )
 
     return pd.DataFrame(rows)
 
@@ -210,41 +156,64 @@ def build_participation_table(
 def analyse_missed_relays(
     three_hour,
 ):
-    missed = pd.read_csv(
-        MISSED_FILE
-    )
+    missed = pd.read_csv(MISSED_FILE)
 
-    # One fingerprint may appear in several
-    # candidate/group matches. Count each FP once.
-    columns = [
-        "candidate_fingerprint"
-    ]
+    columns = ["candidate_fingerprint"]
 
     for col in [
         "is_control",
         "is_rejected",
+        "candidate_prefix_in_group",
     ]:
         if col in missed.columns:
             columns.append(col)
 
-    unique = (
-        missed[
-            columns
-        ]
-        .drop_duplicates(
-            "candidate_fingerprint"
-        )
-        .copy()
-    )
+    unique = missed[columns].drop_duplicates("candidate_fingerprint").copy()
 
-    unique[
-        "is_three_hour_publisher"
-    ] = (
-        unique[
-            "candidate_fingerprint"
-        ]
-        .isin(three_hour)
-    )
+    unique["is_three_hour_publisher"] = unique["candidate_fingerprint"].isin(three_hour)
+
+    return unique
+
+
+def analyse_prefix_matching_candidates(
+    three_hour,
+):
+    """
+    NEW SECTION
+
+    Only candidates that:
+        1. matched a rejected restart-group window, and
+        2. share a /24 with at least one rejected relay
+           in that restart group.
+
+    Each candidate fingerprint is counted once.
+    """
+
+    df = pd.read_csv(MISSED_FILE)
+
+    if "candidate_prefix_in_group" not in df.columns:
+        raise ValueError("candidate_prefix_in_group not found in " f"{MISSED_FILE}")
+
+    prefix_mask = as_bool(df["candidate_prefix_in_group"])
+
+    prefix_matches = df[prefix_mask].copy()
+
+    # Keep each FP only once for fingerprint-level
+    # statistics.
+    columns = ["candidate_fingerprint"]
+
+    for col in [
+        "is_control",
+        "is_rejected",
+        "candidate_ipv4",
+        "candidate_prefix_24",
+    ]:
+        if col in prefix_matches.columns:
+            columns.append(col)
+
+    unique = prefix_matches[columns].drop_duplicates("candidate_fingerprint").copy()
+
+    unique["is_three_hour_publisher"] = unique["candidate_fingerprint"].isin(three_hour)
 
     return unique
 
@@ -253,39 +222,23 @@ def add_participation_summary(
     lines,
     table,
 ):
-    lines.append(
-        "RESTART-GROUP PARTICIPATION"
-    )
+    lines.append("RESTART-GROUP PARTICIPATION")
     lines.append("=" * 70)
 
-    for minutes in [1, 5, 15]:
+    for minutes in [1]:
 
         lines.append("")
-        lines.append(
-            f"{minutes}-MINUTE RESTART GROUPS"
-        )
+        lines.append(f"{minutes}-MINUTE RESTART GROUPS")
         lines.append("-" * 70)
 
-        subset = table[
-            table["window_minutes"]
-            == minutes
-        ]
+        subset = table[table["window_minutes"] == minutes]
 
         labels = {
-            "rejected_3h":
-                "Rejected 3h publishers",
-
-            "rejected_non3h":
-                "Rejected non-3h publishers",
-
-            "controls_all":
-                "All matched controls",
-
-            "controls_3h":
-                "Control 3h publishers",
-
-            "controls_non3h":
-                "Control non-3h publishers",
+            "rejected_3h": "Rejected 3h publishers",
+            "rejected_non3h": "Rejected non-3h publishers",
+            "controls_all": "All matched controls",
+            "controls_3h": "Control 3h publishers",
+            "controls_non3h": "Control non-3h publishers",
         }
 
         for key in [
@@ -296,13 +249,9 @@ def add_participation_summary(
             "controls_non3h",
         ]:
 
-            row = subset[
-                subset["population"] == key
-            ].iloc[0]
+            row = subset[subset["population"] == key].iloc[0]
 
-            lines.append(
-                f"{labels[key]}:"
-            )
+            lines.append(f"{labels[key]}:")
 
             lines.append(
                 f"  "
@@ -318,23 +267,14 @@ def add_missed_summary(
 ):
     lines.append("")
     lines.append("")
-    lines.append(
-        "POTENTIALLY MISSED RELAYS"
-    )
+    lines.append("POTENTIALLY MISSED RELAYS")
     lines.append("=" * 70)
 
     total = len(missed)
 
-    three_h = int(
-        missed[
-            "is_three_hour_publisher"
-        ].sum()
-    )
+    three_h = int(missed["is_three_hour_publisher"].sum())
 
-    lines.append(
-        f"Unique potentially missed relays: "
-        f"{total:,}"
-    )
+    lines.append(f"Unique potentially missed relays: " f"{total:,}")
 
     lines.append(
         f"3h publishers: "
@@ -343,9 +283,7 @@ def add_missed_summary(
         f"({pct(three_h, total):.2f}%)"
     )
 
-    non_three_h = (
-        total - three_h
-    )
+    non_three_h = total - three_h
 
     lines.append(
         f"Non-3h publishers: "
@@ -356,20 +294,14 @@ def add_missed_summary(
 
     if "is_control" in missed.columns:
 
-        controls = missed[
-            missed["is_control"] == True
-        ]
+        mask = as_bool(missed["is_control"])
 
-        control_3h = int(
-            controls[
-                "is_three_hour_publisher"
-            ].sum()
-        )
+        controls = missed[mask]
+
+        control_3h = int(controls["is_three_hour_publisher"].sum())
 
         lines.append("")
-        lines.append(
-            "Among missed relays that are matched controls:"
-        )
+        lines.append("Among missed relays that are matched controls:")
 
         lines.append(
             f"  3h publishers: "
@@ -380,20 +312,14 @@ def add_missed_summary(
 
     if "is_rejected" in missed.columns:
 
-        rejected = missed[
-            missed["is_rejected"] == True
-        ]
+        mask = as_bool(missed["is_rejected"])
 
-        rejected_3h = int(
-            rejected[
-                "is_three_hour_publisher"
-            ].sum()
-        )
+        rejected = missed[mask]
+
+        rejected_3h = int(rejected["is_three_hour_publisher"].sum())
 
         lines.append("")
-        lines.append(
-            "Among missed relays that are rejected:"
-        )
+        lines.append("Among missed relays that are rejected:")
 
         lines.append(
             f"  3h publishers: "
@@ -403,53 +329,111 @@ def add_missed_summary(
         )
 
 
-def main():
-    print(
-        "Loading 3h publishers..."
+def add_prefix_match_summary(
+    lines,
+    prefix_candidates,
+):
+    """
+    NEW OUTPUT SECTION
+    """
+
+    lines.append("")
+    lines.append("")
+    lines.append("CANDIDATES SHARING /24 WITH " "THEIR REJECTED RESTART GROUP")
+    lines.append("=" * 70)
+
+    total = len(prefix_candidates)
+
+    three_h = int(prefix_candidates["is_three_hour_publisher"].sum())
+
+    lines.append(
+        "Unique candidates sharing a /24 with "
+        "their rejected restart group: "
+        f"{total:,}"
     )
 
-    three_hour = (
-        load_three_hour_publishers()
-    )
-
-    print(
+    lines.append(
         f"3h publishers: "
-        f"{len(three_hour):,}"
+        f"{three_h:,} / "
+        f"{total:,} "
+        f"({pct(three_h, total):.2f}%)"
     )
 
-    print(
-        "Loading rejected/control populations..."
+    lines.append(
+        f"Non-3h publishers: "
+        f"{total - three_h:,} / "
+        f"{total:,} "
+        f"({pct(total - three_h, total):.2f}%)"
     )
 
-    rejected, controls = (
-        load_populations()
-    )
+    if "is_control" in prefix_candidates.columns:
 
-    print(
-        f"Rejected: "
-        f"{len(rejected):,}"
-    )
+        controls = prefix_candidates[as_bool(prefix_candidates["is_control"])]
 
-    print(
-        f"Controls: "
-        f"{len(controls):,}"
-    )
+        control_3h = int(controls["is_three_hour_publisher"].sum())
 
-    print(
-        "Loading restart-group memberships..."
-    )
+        lines.append("")
+        lines.append("Matched controls among these candidates:")
 
-    participants = (
-        load_group_participants()
-    )
+        lines.append(f"  relays: {len(controls):,}")
 
-    participation = (
-        build_participation_table(
-            rejected,
-            controls,
-            three_hour,
-            participants,
+        lines.append(
+            f"  3h publishers: "
+            f"{control_3h:,} / "
+            f"{len(controls):,} "
+            f"({pct(control_3h, len(controls)):.2f}%)"
         )
+
+    if "is_rejected" in prefix_candidates.columns:
+
+        rejected = prefix_candidates[as_bool(prefix_candidates["is_rejected"])]
+
+        lines.append("")
+        lines.append("Already-rejected fingerprints among " "these candidates:")
+
+        lines.append(f"  {len(rejected):,}")
+
+        benign = prefix_candidates[~as_bool(prefix_candidates["is_rejected"])]
+
+        benign_3h = int(benign["is_three_hour_publisher"].sum())
+
+        lines.append("")
+        lines.append("Never-rejected candidates:")
+
+        lines.append(f"  relays: {len(benign):,}")
+
+        lines.append(
+            f"  3h publishers: "
+            f"{benign_3h:,} / "
+            f"{len(benign):,} "
+            f"({pct(benign_3h, len(benign)):.2f}%)"
+        )
+
+
+def main():
+    print("Loading 3h publishers...")
+
+    three_hour = load_three_hour_publishers()
+
+    print(f"3h publishers: " f"{len(three_hour):,}")
+
+    print("Loading rejected/control populations...")
+
+    rejected, controls = load_populations()
+
+    print(f"Rejected: " f"{len(rejected):,}")
+
+    print(f"Controls: " f"{len(controls):,}")
+
+    print("Loading restart-group memberships...")
+
+    participants = load_group_participants()
+
+    participation = build_participation_table(
+        rejected,
+        controls,
+        three_hour,
+        participants,
     )
 
     participation.to_csv(
@@ -457,25 +441,36 @@ def main():
         index=False,
     )
 
-    print(
-        "Analysing potentially missed relays..."
-    )
+    print("Analysing potentially missed relays...")
 
-    missed = analyse_missed_relays(
-        three_hour
-    )
+    missed = analyse_missed_relays(three_hour)
 
     missed.to_csv(
         MISSED_OUT_FILE,
         index=False,
     )
 
+    # ==================================================
+    # NEW:
+    # strict restart + /24 candidates
+    # ==================================================
+
+    print("Analysing candidates sharing /24 " "with rejected restart group...")
+
+    prefix_candidates = analyse_prefix_matching_candidates(three_hour)
+
+    prefix_candidates.to_csv(
+        PREFIX_MATCH_OUT_FILE,
+        index=False,
+    )
+
+    # ==================================================
+    # Text output
+    # ==================================================
+
     lines = []
 
-    lines.append(
-        "CASE STUDY: 3H PUBLISHING "
-        "AND SYNCHRONISED RESTARTS"
-    )
+    lines.append("CASE STUDY: 3H PUBLISHING " "AND SYNCHRONISED RESTARTS")
 
     lines.append("=" * 70)
 
@@ -503,32 +498,27 @@ def main():
         missed,
     )
 
-    text = "\n".join(
-        lines
+    # NEW section
+    add_prefix_match_summary(
+        lines,
+        prefix_candidates,
     )
 
-    OUT_FILE.write_text(
-        text
-    )
+    text = "\n".join(lines)
+
+    OUT_FILE.write_text(text)
 
     print("")
     print(text)
 
     print("")
-    print(
-        f"Saved summary: "
-        f"{OUT_FILE}"
-    )
+    print(f"Saved summary: " f"{OUT_FILE}")
 
-    print(
-        f"Saved participation table: "
-        f"{PARTICIPATION_FILE}"
-    )
+    print(f"Saved participation table: " f"{PARTICIPATION_FILE}")
 
-    print(
-        f"Saved missed-relay status: "
-        f"{MISSED_OUT_FILE}"
-    )
+    print(f"Saved missed-relay status: " f"{MISSED_OUT_FILE}")
+
+    print(f"Saved /24-matching candidates: " f"{PREFIX_MATCH_OUT_FILE}")
 
 
 if __name__ == "__main__":

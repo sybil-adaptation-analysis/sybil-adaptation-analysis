@@ -12,10 +12,11 @@ def calculate(conn, fingerprints):
     both = 0
 
     for i in range(0, len(fps), 500):
-        batch = fps[i:i + 500]
+        batch = fps[i : i + 500]
         ph = ",".join("?" * len(batch))
 
-        row = conn.execute(f"""
+        row = conn.execute(
+            f"""
             SELECT
                 COUNT(*) AS avg_count,
                 SUM(CASE
@@ -25,7 +26,9 @@ def calculate(conn, fingerprints):
             FROM server_descriptors
             WHERE fingerprint IN ({ph})
               AND bandwidth_avg = ?
-        """, [VALUE] + batch + [VALUE]).fetchone()
+        """,
+            [VALUE] + batch + [VALUE],
+        ).fetchone()
 
         total += row[0]
         both += row[1] or 0

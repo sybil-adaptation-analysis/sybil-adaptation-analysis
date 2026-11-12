@@ -63,44 +63,54 @@ def main():
 
     from criteria import exit_policy, exit_policy_plots
 
-    #exit_policy.run()
-    #exit_policy_plots.run()
+    # exit_policy.run()
+    # exit_policy_plots.run()
 
     from criteria import three_hour_restart_lifetime
-#    three_hour_restart_lifetime.run()
+
+    #    three_hour_restart_lifetime.run()
 
     from criteria import three_hour_restart_rej_and_ctrl
-    #three_hour_restart_rej_and_ctrl.run()
-    
+
+    # three_hour_restart_rej_and_ctrl.run()
+
     from criteria import bandwith_values
-    #bandwith_values.run()
+
+    # bandwith_values.run()
     from criteria import avg_burst_max_advert
-    #avg_burst_max_advert.run()
+
+    # avg_burst_max_advert.run()
 
     from criteria import bandwidth_2pow30_changes
-    #bandwidth_2pow30_changes.run()
+
+    # bandwidth_2pow30_changes.run()
 
     from criteria import corrected_descriptor_3h_bandwidth_first_24h
-    #corrected_descriptor_3h_bandwidth_first_24h.run()
-## ADD for other reject+pairing than 3h descriptor ones
+
+    # corrected_descriptor_3h_bandwidth_first_24h.run()
+    ## ADD for other reject+pairing than 3h descriptor ones
 
     from criteria import uncommon_exit_ports
-    #uncommon_exit_ports.run()
+
+    # uncommon_exit_ports.run()
     from criteria import first40h_restarts
-    #first40h_restarts.run()
+
+    # first40h_restarts.run()
     from criteria import three_hour_first40h_restarts
-    #three_hour_first40h_restarts.run()
+
+    # three_hour_first40h_restarts.run()
 
     from criteria import restart_synchronisation_combined
-    #restart_synchronisation_combined.run()
+
+    # restart_synchronisation_combined.run()
 
     from criteria import restart_batches_generate
-    #restart_batches_generate.run()
+
+    # restart_batches_generate.run()
 
     from criteria import relative_restart_groups
-    #relative_restart_groups.run()
 
-    
+    # relative_restart_groups.run()
 
     print("\nDone.")
 

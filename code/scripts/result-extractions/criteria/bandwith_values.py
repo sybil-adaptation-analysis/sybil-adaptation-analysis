@@ -9,7 +9,8 @@ TOP_N = 10
 
 
 def top_values(conn, table, column, fp_table):
-    return pd.read_sql_query(f"""
+    return pd.read_sql_query(
+        f"""
         SELECT d.{column} AS value, COUNT(*) AS count
         FROM {table} d
         JOIN {fp_table} f ON f.fingerprint = d.fingerprint
@@ -17,7 +18,9 @@ def top_values(conn, table, column, fp_table):
         GROUP BY d.{column}
         ORDER BY count DESC
         LIMIT {TOP_N}
-    """, conn)
+    """,
+        conn,
+    )
 
 
 def show_table(conn, name, table, column):
@@ -30,16 +33,16 @@ def show_table(conn, name, table, column):
         r = rejected.iloc[i] if i < len(rejected) else None
         c = controls.iloc[i] if i < len(controls) else None
 
-        rows.append({
-            "Rejected": (
-                f"{r['value']:g} ({int(r['count']):,})"
-                if r is not None else ""
-            ),
-            "Controls": (
-                f"{c['value']:g} ({int(c['count']):,})"
-                if c is not None else ""
-            ),
-        })
+        rows.append(
+            {
+                "Rejected": (
+                    f"{r['value']:g} ({int(r['count']):,})" if r is not None else ""
+                ),
+                "Controls": (
+                    f"{c['value']:g} ({int(c['count']):,})" if c is not None else ""
+                ),
+            }
+        )
 
     print(f"\n{name}")
     print("=" * len(name))

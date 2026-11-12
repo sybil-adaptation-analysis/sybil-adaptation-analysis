@@ -16,30 +16,31 @@ def run():
     parts = []
 
     for i in range(0, len(rejected), 500):
-        batch = rejected[i:i + 500]
+        batch = rejected[i : i + 500]
         ph = ",".join("?" * len(batch))
 
-        parts.append(pd.read_sql_query(f"""
+        parts.append(
+            pd.read_sql_query(
+                f"""
             SELECT fingerprint, published, uptime
             FROM server_descriptors
             WHERE fingerprint IN ({ph})
             ORDER BY fingerprint, published
-        """, conn, params=batch))
+        """,
+                conn,
+                params=batch,
+            )
+        )
 
     desc = pd.concat(parts, ignore_index=True)
 
     desc["prev_published"] = desc.groupby("fingerprint")["published"].shift()
-    desc["interval_hours"] = (
-        desc["published"] - desc["prev_published"]
-    ) / 3600
+    desc["interval_hours"] = (desc["published"] - desc["prev_published"]) / 3600
 
     three_hour_fps = set(
         desc.loc[
-            desc["interval_hours"].between(
-                MIN_INTERVAL_HOURS,
-                MAX_INTERVAL_HOURS
-            ),
-            "fingerprint"
+            desc["interval_hours"].between(MIN_INTERVAL_HOURS, MAX_INTERVAL_HOURS),
+            "fingerprint",
         ]
     )
 
@@ -52,20 +53,18 @@ def run():
         & (desc["uptime"] < desc["prev_uptime"])
     )
 
-    restart_stats = (
-        desc.groupby("fingerprint")["restart"]
-        .sum()
-        .rename("restart_count")
-    )
+    restart_stats = desc.groupby("fingerprint")["restart"].sum().rename("restart_count")
 
     fps = list(three_hour_fps)
     lifetime_parts = []
 
     for i in range(0, len(fps), 500):
-        batch = fps[i:i + 500]
+        batch = fps[i : i + 500]
         ph = ",".join("?" * len(batch))
 
-        lifetime_parts.append(pd.read_sql_query(f"""
+        lifetime_parts.append(
+            pd.read_sql_query(
+                f"""
             SELECT
                 fingerprint,
                 MIN(consensus_time) AS first_appearance,
@@ -73,20 +72,20 @@ def run():
             FROM consensus_states
             WHERE fingerprint IN ({ph})
             GROUP BY fingerprint
-        """, conn, params=batch))
+        """,
+                conn,
+                params=batch,
+            )
+        )
 
     conn.close()
 
     lifetime = pd.concat(lifetime_parts, ignore_index=True)
     lifetime["lifetime_days"] = (
-        lifetime["last_appearance"]
-        - lifetime["first_appearance"]
+        lifetime["last_appearance"] - lifetime["first_appearance"]
     ) / 86400
 
-    result = lifetime.join(
-        restart_stats,
-        on="fingerprint"
-    )
+    result = lifetime.join(restart_stats, on="fingerprint")
 
     summary = {
         "fingerprints_with_3h_publishing": len(result),
