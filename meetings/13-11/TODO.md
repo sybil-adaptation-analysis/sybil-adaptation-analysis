@@ -1,4 +1,3 @@
 - 1min time window - done
-- use `prevalence_ratio` on the rare ports and rate bandwidth analysis
-
-
+-> should I do a deep-dive on the 3 potentially malicious fingerprints?
+- use `prevalence_ratio` on the rare ports and rate bandwidth analysis - I shoudl have some results
