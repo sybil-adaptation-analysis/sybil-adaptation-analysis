@@ -1,0 +1,16 @@
+candidate,assigned_group,candidate_prefixes,candidate_asn_provider,country,rejected_group_prefixes,group_asns,same_24,same_asn,candidate_registry_predates_group,group_registry_predates_observation,assessment
+084C875E...,rejected_29,91.219.238.0/24,AS56322 ServerAstra,HU,91.219.238.0/24; 185.163.204.0/24,AS56322,Yes,Yes,Yes,Yes,Very strong: same /24 + ASN
+13E280CA...,rejected_34,64.227.33.0/24,AS14061 DigitalOcean,US,139.162.120.0/24; 139.162.211.0/24; 139.162.38.0/24; 139.162.98.0/24; 139.177.196.0/24; 172.104.36.0/24; 172.105.161.0/24; 172.105.173.0/24; 172.105.7.0/24; 178.79.186.0/24; 192.46.214.0/24; 45.79.127.0/24,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+15EFF362...,rejected_34,159.223.13.0/24,AS14061 DigitalOcean,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+28DD5BEE...,rejected_32; rejected_31,31.42.185.0/24,AS30860 Virtual Systems,UA,31.42.185.0/24; 176.119.25.0/24; 193.107.202.0/24,AS30860; AS28907,Yes,Yes,Yes,Yes,Very strong: same /24 + ASN
+33A3857C...,rejected_34,159.223.5.0/24,AS14061 DigitalOcean,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+476549BE...,rejected_34,139.162.190.0/24,AS63949 Akamai/Linode,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,Yes,Yes,Mostly yes,Important: different /24 but same ASN/provider
+5AB4DAF9...,rejected_7,110.32.66.0/24; 110.32.136.0/24; 110.32.189.0/24,AS4804 Optus,AU,51.15.*; 51.158.*; 51.159.*; 163.172.172.0/24; 163.172.190.0/24; 212.47.230.0/24; 135.125.236.0/24,AS12876 Scaleway; AS16276 OVH,No,No,Plausible,Yes,Weak network relation
+781B182A...,rejected_34,64.227.46.0/24,AS14061 DigitalOcean,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+9B265785...,rejected_34,178.62.86.0/24,AS14061 DigitalOcean,GB,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+A02098B5...,rejected_34,134.209.178.0/24,AS14061 DigitalOcean,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+A7EC631A...,rejected_34,178.62.237.0/24,AS14061 DigitalOcean,GB,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+C443C25E...,rejected_34,64.227.33.0/24,AS14061 DigitalOcean,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Same candidate /24 as 13E280CA...
+E9D9423D...,rejected_34,159.223.7.0/24,AS14061 DigitalOcean,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
+FDC96D7F...,rejected_32,31.42.185.0/24,AS30860 Virtual Systems,UA,31.42.185.0/24; 176.119.25.0/24; 193.107.202.0/24,AS30860; AS28907,Yes,Yes,Yes,Yes,Very strong: same /24 + ASN
+FF4F510F...,rejected_34,164.92.210.0/24,AS14061 DigitalOcean,US,same rejected_34 prefix set,AS63949 Akamai/Linode,No,No,Yes,Mostly yes,Different provider
