@@ -337,9 +337,6 @@ def analyse_bandwidth(
 
 def detect_accept_action(conn):
     """
-    Determine how ACCEPT is stored.
-
-    Your current database normally uses:
         1 = accept
         0 = reject
     """
