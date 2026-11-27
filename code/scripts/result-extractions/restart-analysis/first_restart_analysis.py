@@ -101,6 +101,7 @@ def plot_restarts(stats):
 
     ax.set_yticks(y, labels)
     ax.invert_yaxis()
+    ax.set_title('First detected restart around 3 hours')
     ax.set_xlabel('Percentage of relays with detected restarts (%)')
     ax.set_xlim(0, max(1, max(rejected + controls) * 1.22))
     ax.set_axisbelow(True)
