@@ -1,0 +1,25 @@
+1. Entire investigated population
+----------------------------------------------------------------------------------------
+First restart                                               Rejected            Controls
+----------------------------------------------------------------------------------------
+Total fingerprints with detected restarts                      2,098              11,442
+Within +/- 30 minutes of 3h                              122 (5.82%)         586 (5.12%)
+Within +/- 5 minutes of 3h                                22 (1.05%)         111 (0.97%)
+Within +/- 1 minute of 3h                                  1 (0.05%)          33 (0.29%)
+Median lifetime before first restart                          8.95 h              7.21 h
+----------------------------------------------------------------------------------------
+
+2. Relays exhibiting three-hour publication intervals
+----------------------------------------------------------------------------------------
+First restart                                               Rejected            Controls
+----------------------------------------------------------------------------------------
+Total fingerprints with detected restarts                      1,904              11,025
+Within +/- 30 minutes of 3h                              121 (6.36%)         565 (5.12%)
+Within +/- 5 minutes of 3h                                22 (1.16%)         109 (0.99%)
+Within +/- 1 minute of 3h                                  1 (0.05%)          33 (0.30%)
+Median lifetime before first restart                          8.97 h              7.24 h
+----------------------------------------------------------------------------------------
+
+Percentages are relative to fingerprints with detected restarts.
+
+Each fingerprint contributes its first detected restart per population.
